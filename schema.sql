@@ -1,8 +1,6 @@
 -- Script Schema Database untuk Website Resmi UKM HIQMA UIN Jakarta
 -- DBMS: MySQL / MariaDB
 
-CREATE DATABASE IF NOT EXISTS db_hiqma CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-USE db_hiqma;
 
 -- ==========================================
 -- 1. TABEL ADMIN
