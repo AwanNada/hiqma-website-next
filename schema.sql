@@ -76,6 +76,7 @@ CREATE TABLE IF NOT EXISTS Tabel_Booking (
     nama_pemohon VARCHAR(150) NOT NULL,
     kontak VARCHAR(50) NOT NULL, -- email/no.whatsapp pemohon
     instansi VARCHAR(150) NULL,
+    email VARCHAR(100) NULL,
     nama_acara VARCHAR(150) NOT NULL,
     tanggal_acara DATE NOT NULL,
     lokasi TEXT NOT NULL,
