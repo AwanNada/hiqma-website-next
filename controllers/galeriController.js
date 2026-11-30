@@ -1,18 +1,8 @@
 const db = require('../config/db');
-const fs = require('fs');
-const path = require('path');
+const { uploadPublicImage, deletePublicImage } = require('../utils/blobStorage');
 
-// Helper to delete a file
-const deleteFile = (filePath) => {
-  if (filePath && filePath.startsWith('/uploads/')) {
-    const fullPath = path.join(__dirname, '..', 'public', filePath);
-    fs.unlink(fullPath, (err) => {
-      if (err && err.code !== 'ENOENT') {
-        console.error(`Failed to delete gallery file: ${fullPath}`, err);
-      }
-    });
-  }
-};
+
+
 
 // 1. Get all gallery items (for public website)
 exports.getGaleri = async (req, res, next) => {
@@ -34,17 +24,20 @@ exports.getGaleri = async (req, res, next) => {
 };
 
 // 2. Create a gallery item (admin only)
+
+
+// 3. Delete a gallery item (admin only)
 exports.createGaleri = async (req, res, next) => {
   const { nama_kegiatan, keterangan, tgl_kegiatan, tipe } = req.body;
-  let file_url = '';
 
   if (!nama_kegiatan || !tgl_kegiatan || !tipe) {
-    if (req.file) deleteFile(`/uploads/${req.file.filename}`);
     return res.status(400).json({
       status: 'error',
       message: 'Nama kegiatan, tanggal, dan tipe wajib diisi'
     });
   }
+
+  let file_url;
 
   if (tipe === 'Foto') {
     if (!req.file) {
@@ -53,9 +46,7 @@ exports.createGaleri = async (req, res, next) => {
         message: 'File foto wajib diunggah untuk tipe Foto'
       });
     }
-    file_url = `/uploads/${req.file.filename}`;
   } else {
-    // For Video, get URL from the body field 'file_url'
     file_url = req.body.file_url;
     if (!file_url) {
       return res.status(400).json({
@@ -66,14 +57,23 @@ exports.createGaleri = async (req, res, next) => {
   }
 
   let connection;
+  let uploadedBlob = null;
+  let saved = false;
+
   try {
+    if (tipe === 'Foto') {
+      uploadedBlob = await uploadPublicImage(req.file, 'gallery');
+      file_url = uploadedBlob;
+    }
+
     connection = await db.getConnection();
     const [result] = await connection.query(
       'INSERT INTO Tabel_Galeri (nama_kegiatan, file_url, keterangan, tgl_kegiatan, tipe) VALUES (?, ?, ?, ?, ?)',
       [nama_kegiatan, file_url, keterangan || null, tgl_kegiatan, tipe]
     );
+    saved = true;
 
-    res.status(201).json({
+    return res.status(201).json({
       status: 'success',
       message: 'Dokumentasi galeri berhasil ditambahkan',
       data: {
@@ -85,23 +85,29 @@ exports.createGaleri = async (req, res, next) => {
       }
     });
   } catch (error) {
-    if (req.file) deleteFile(`/uploads/${req.file.filename}`);
-    next(error);
+    if (uploadedBlob && !saved) {
+      await deletePublicImage(uploadedBlob).catch((cleanupError) => {
+        console.error('Gagal membersihkan gambar Blob:', cleanupError);
+      });
+    }
+    return next(error);
   } finally {
     if (connection) connection.release();
   }
 };
 
-// 3. Delete a gallery item (admin only)
 exports.deleteGaleri = async (req, res, next) => {
   const { id } = req.params;
-
   let connection;
+
   try {
     connection = await db.getConnection();
 
-    // Fetch existing gallery item to check file
-    const [rows] = await connection.query('SELECT file_url, tipe FROM Tabel_Galeri WHERE id_galeri = ?', [id]);
+    const [rows] = await connection.query(
+      'SELECT file_url, tipe FROM Tabel_Galeri WHERE id_galeri = ?',
+      [id]
+    );
+
     if (rows.length === 0) {
       return res.status(404).json({
         status: 'error',
@@ -109,19 +115,28 @@ exports.deleteGaleri = async (req, res, next) => {
       });
     }
 
-    const currentItem = rows[0];
-    if (currentItem.tipe === 'Foto' && currentItem.file_url) {
-      deleteFile(currentItem.file_url);
+    await connection.query(
+      'DELETE FROM Tabel_Galeri WHERE id_galeri = ?',
+      [id]
+    );
+
+    let warning;
+    if (rows[0].tipe === 'Foto' && rows[0].file_url) {
+      try {
+        await deletePublicImage(rows[0].file_url);
+      } catch (error) {
+        console.error('Gagal menghapus gambar Blob:', error);
+        warning = 'Data galeri dihapus, tetapi gambarnya gagal dihapus dari Blob.';
+      }
     }
 
-    await connection.query('DELETE FROM Tabel_Galeri WHERE id_galeri = ?', [id]);
-
-    res.status(200).json({
+    return res.status(200).json({
       status: 'success',
-      message: 'Dokumentasi galeri berhasil dihapus'
+      message: 'Dokumentasi galeri berhasil dihapus',
+      ...(warning && { warning })
     });
   } catch (error) {
-    next(error);
+    return next(error);
   } finally {
     if (connection) connection.release();
   }
