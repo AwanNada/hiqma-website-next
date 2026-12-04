@@ -14,38 +14,24 @@ const bookingRoutes = require('./routes/bookingRoutes');
 const app = express();
 const PORT = process.env.PORT || 5000;
 
+app.set('view engine', 'ejs');
+app.set('views', path.join(__dirname, 'views'));
+
 // Global Middlewares
 app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
+// Friendly URL Routing for Frontend Views
+app.get(['/', '/index.html'], (req, res) => res.render('pages/index'));
+app.get(['/profil', '/profil.html'], (req, res) => res.render('pages/profil'));
+app.get(['/publikasi', '/publikasi.html'], (req, res) => res.render('pages/publikasi'));
+app.get(['/prestasi', '/prestasi.html'], (req, res) => res.render('pages/prestasi'));
+app.get(['/publikasi/detail/:id', '/detail-publikasi.html'], (req, res) => res.render('pages/detail-publikasi'));
+app.get(['/booking', '/booking.html'], (req, res) => res.render('pages/booking'));
+
 // Serve static assets (css, js, images) from public folder
 app.use(express.static(path.join(__dirname, 'public')));
-
-// Friendly URL Routing for Frontend Views
-app.get('/', (req, res) => {
-  res.sendFile(path.join(__dirname, 'public', 'index.html'));
-});
-
-app.get('/profil', (req, res) => {
-  res.sendFile(path.join(__dirname, 'public', 'profil.html'));
-});
-
-app.get('/publikasi', (req, res) => {
-  res.sendFile(path.join(__dirname, 'public', 'publikasi.html'));
-});
-
-app.get('/prestasi', (req, res) => {
-  res.sendFile(path.join(__dirname, 'public', 'prestasi.html'));
-});
-
-app.get('/publikasi/detail/:id', (req, res) => {
-  res.sendFile(path.join(__dirname, 'public', 'detail-publikasi.html'));
-});
-
-app.get('/booking', (req, res) => {
-  res.sendFile(path.join(__dirname, 'public', 'booking.html'));
-});
 
 // Friendly URL Routing for Admin Dashboard
 app.get('/admin/login', (req, res) => {
