@@ -102,3 +102,21 @@ test('index page implements hero shader, 4 pillars without old stats, and welcom
   assert.equal(html.includes('Tahunberdiribaru.png'), false);
   assert.equal(html.includes('>100+<'), false);
 });
+
+test('publikasi, profil, and booking keep full-width containers and synchronized publication filtering', async () => {
+  const publikasiHtml = await renderPage('publikasi');
+  assert.ok(publikasiHtml.includes('class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-8"'));
+  assert.ok(publikasiHtml.includes('min-h-[260px] content-start'));
+  assert.ok(publikasiHtml.includes('function applyPublicationFilters()'));
+  assert.ok(publikasiHtml.includes('id="publications-empty-state"'));
+  assert.ok(publikasiHtml.includes('function escapeHtml('));
+
+  const profilHtml = await renderPage('profil');
+  assert.ok(profilHtml.includes('class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8"'));
+  assert.ok(profilHtml.includes('id="tab-content-pendidikan" class="tab-pane w-full max-w-7xl mx-auto'));
+
+  const bookingHtml = await renderPage('booking');
+  assert.ok(bookingHtml.includes('class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-10 relative z-10"'));
+  assert.ok(bookingHtml.includes('id="booking-dokumentasi-tab" class="w-full max-w-7xl mx-auto'));
+  assert.ok(bookingHtml.includes('id="booking-form-tab" class="w-full max-w-7xl mx-auto'));
+});
