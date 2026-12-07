@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Pemesanan Talent (Booking) | UKM HIQMA UIN Syarif Hidayatullah Jakarta</title>
+  <title>Pemesanan Talent (Booking) | HIQMA UIN Syarif Hidayatullah Jakarta</title>
+  <link rel="icon" href="/Images/Logo-Hiqma-uinjkt.png">
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="/css/style.css">
   
@@ -44,58 +45,7 @@
 </head>
 <body class="bg-islamic-pattern min-h-screen flex flex-col font-sans">
 
-  <!-- NAVBAR / HEADER -->
-  <header class="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-hiqma-navy/5 shadow-sm">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="flex items-center justify-between h-20">
-        
-        <a href="/" class="flex items-center gap-3">
-          <div class="flex items-center">
-            <!-- UIN Logo -->
-            <img class="h-10 w-10 object-contain" src="/Images/Logo-UinJkt.png" alt="Logo UIN Jakarta">
-          </div>
-          <div class="flex items-center border-l border-gray-300 pl-3">
-            <!-- HIQMA Logo -->
-            <img class="h-10 w-10 object-contain" src="/Images/Logo-Hiqma-uinjkt.png" alt="Logo HIQMA">
-          </div>
-          <!-- Kabinet Logo -->
-          <div class="flex items-center border-l border-gray-300 pl-3 hidden sm:flex">
-            <img class="h-10 w-10 rounded-full object-cover border border-gray-200 shadow-sm" src="/Images/Logo-kabinet-ashfiya.png" alt="Logo Kabinet Ashfiya">
-            <div class="ml-2 flex flex-col justify-center">
-              <span class="text-xs font-bold text-hiqma-navy leading-none">KABINET</span>
-              <span class="text-xs font-extrabold text-hiqma-gold tracking-widest leading-none">ASHFIYA</span>
-            </div>
-          </div>
-        </a>
-
-        <nav class="hidden md:flex items-center gap-8">
-          <a href="/" class="text-gray-600 font-medium hover:text-hiqma-navy transition-colors">Beranda</a>
-          <a href="/profil" class="text-gray-600 font-medium hover:text-hiqma-navy transition-colors">Profil</a>
-          <a href="/prestasi" class="text-gray-600 font-medium hover:text-hiqma-navy transition-colors">Prestasi</a>
-          <a href="/publikasi" class="text-gray-600 font-medium hover:text-hiqma-navy transition-colors">Publikasi & Galeri</a>
-          <a href="/booking" class="text-hiqma-navy font-semibold hover:text-hiqma-gold transition-colors gold-border-bottom">Booking Talent</a>
-        </nav>
-
-        <div class="flex items-center gap-4">
-          <button id="mobile-menu-btn" class="md:hidden p-2 text-hiqma-navy hover:bg-gray-100 rounded-lg">
-            <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
-            </svg>
-          </button>
-        </div>
-
-      </div>
-    </div>
-
-    <!-- Mobile Menu -->
-    <div id="mobile-menu" class="hidden md:hidden border-t border-gray-100 bg-white px-4 py-4 space-y-3 shadow-inner">
-      <a href="/" class="block text-gray-700 font-medium py-2">Beranda</a>
-      <a href="/profil" class="block text-gray-700 font-medium py-2">Profil</a>
-      <a href="/prestasi" class="block text-gray-700 font-medium py-2">Prestasi</a>
-      <a href="/publikasi" class="block text-gray-700 font-medium py-2">Publikasi & Galeri</a>
-      <a href="/booking" class="block text-hiqma-navy font-bold py-2">Booking Talent</a>
-    </div>
-  </header>
+  <%- include('../partials/header', { activePage: 'booking' }) %>
 
   <!-- HERO BANNER -->
   <section class="bg-islamic-dark text-white py-16 relative overflow-hidden">

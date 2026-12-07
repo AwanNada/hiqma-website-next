@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Detail Publikasi - UKM HIQMA</title>
+  <title>Detail Publikasi | HIQMA UIN Syarif Hidayatullah Jakarta</title>
+  <link rel="icon" href="/Images/Logo-Hiqma-uinjkt.png">
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts -->
@@ -15,9 +16,16 @@
       theme: {
         extend: {
           colors: {
-            'hiqma-navy': '#0F2D59',
-            'hiqma-gold': '#D4AF37',
-            'hiqma-cream': '#F9F8F6',
+            hiqma: {
+              navy: '#0F2D59',
+              navyLight: '#163e75',
+              gold: '#D4AF37',
+              goldHover: '#B89324',
+              cream: '#F9F8F6'
+            }
+          },
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
           }
         }
       }
@@ -77,48 +85,9 @@
     }
   </style>
 </head>
-<body class="bg-hiqma-cream min-h-screen flex flex-col font-['Plus_Jakarta_Sans']">
+<body class="bg-hiqma-cream min-h-screen flex flex-col font-sans">
 
-  <!-- ==========================================
-       HEADER (Navigation Bar)
-       ========================================== -->
-  <header class="bg-white/95 backdrop-blur-md border-b border-gray-100 py-4 sticky top-0 z-50 transition-all duration-300">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex justify-between items-center">
-      
-      <!-- Brand Logo -->
-      <a href="/" class="flex items-center gap-3">
-        <img class="h-10 w-auto" src="/Images/Logo-Hiqma-uinjkt.png" alt="Logo HIQMA">
-        <div>
-          <span class="text-xs font-bold text-hiqma-navy tracking-widest block uppercase">UKM HIQMA</span>
-          <span class="text-[9px] font-bold text-hiqma-gold block uppercase tracking-wide">UIN Syarif Hidayatullah Jakarta</span>
-        </div>
-      </a>
-
-      <!-- Desktop Navigation Menu -->
-      <nav class="hidden md:flex items-center gap-8 text-xs font-bold text-hiqma-navy tracking-wide uppercase">
-        <a href="/" class="hover:text-hiqma-gold transition-colors">Beranda</a>
-        <a href="/profil" class="hover:text-hiqma-gold transition-colors">Profil</a>
-        <a href="/publikasi" class="text-hiqma-gold transition-colors">Publikasi</a>
-        <a href="/booking" class="bg-hiqma-gold hover:bg-yellow-600 text-hiqma-navy px-4 py-2.5 rounded-xl transition-all shadow-sm">Booking Talent</a>
-      </nav>
-
-      <!-- Mobile menu button -->
-      <button id="mobile-menu-btn" class="md:hidden text-hiqma-navy focus:outline-none">
-        <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
-        </svg>
-      </button>
-
-    </div>
-
-    <!-- Mobile Navigation Menu -->
-    <div id="mobile-menu" class="hidden md:hidden bg-white border-b border-gray-100 py-4 px-6 flex flex-col gap-4 text-xs font-bold text-hiqma-navy uppercase tracking-wide">
-      <a href="/" class="hover:text-hiqma-gold py-1 transition-colors">Beranda</a>
-      <a href="/profil" class="hover:text-hiqma-gold py-1 transition-colors">Profil</a>
-      <a href="/publikasi" class="text-hiqma-gold py-1 transition-colors">Publikasi</a>
-      <a href="/booking" class="bg-hiqma-gold text-hiqma-navy px-4 py-2.5 rounded-xl text-center transition-all mt-2">Booking Talent</a>
-    </div>
-  </header>
+  <%- include('../partials/header', { activePage: 'publikasi' }) %>
 
   <!-- ==========================================
        MAIN CONTENT (Article Detail)
@@ -229,7 +198,7 @@
           const pub = data.data;
           
           // Populate page contents
-          document.title = `${pub.judul} - UKM HIQMA`;
+          document.title = `${pub.judul} - HIQMA`;
           document.getElementById('article-title').textContent = pub.judul;
           
           const formattedDate = new Date(pub.created_at).toLocaleDateString('id-ID', {
