@@ -1,0 +1,55 @@
+<%
+  const current = typeof activePage !== 'undefined' ? activePage : '';
+  const navClass = (page) => current === page
+    ? 'text-hiqma-navy font-semibold hover:text-hiqma-gold transition-colors gold-border-bottom'
+    : 'text-gray-600 font-medium hover:text-hiqma-navy transition-colors';
+  const mobileClass = (page) => current === page
+    ? 'block text-hiqma-navy font-bold py-2'
+    : 'block text-gray-700 font-medium py-2 hover:text-hiqma-navy transition-colors';
+  const bookingDesktopClass = current === 'booking'
+    ? 'hidden md:inline-flex items-center px-5 py-2.5 rounded-xl text-sm shadow-sm transition-all bg-hiqma-navy text-hiqma-gold font-semibold ring-2 ring-hiqma-gold/50'
+    : 'hidden md:inline-flex items-center px-5 py-2.5 rounded-xl text-sm shadow-sm transition-all btn-gold';
+  const bookingMobileClass = current === 'booking'
+    ? 'block text-center mt-3 px-4 py-3 rounded-xl text-sm bg-hiqma-navy text-hiqma-gold font-bold'
+    : 'block text-center mt-3 px-4 py-3 rounded-xl text-sm btn-gold';
+%>
+<header class="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-hiqma-navy/5 shadow-sm">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex items-center justify-between h-20">
+      <a href="/" class="flex items-center gap-3">
+        <img class="h-9 w-9 sm:h-10 sm:w-10 object-contain" src="/Images/Logo-UinJkt.png" alt="Logo UIN Jakarta">
+        <div class="flex items-center gap-3 border-l border-gray-300 pl-3">
+          <img class="h-9 w-9 sm:h-10 sm:w-10 object-contain" src="/Images/Logo-Hiqma-uinjkt.png" alt="Logo HIQMA">
+          <div class="hidden sm:flex flex-col justify-center">
+            <span class="text-sm font-extrabold text-hiqma-navy tracking-wider leading-none">HIQMA</span>
+            <span class="text-[10px] font-semibold text-hiqma-gold tracking-wide leading-tight mt-0.5">UIN Syarif Hidayatullah Jakarta</span>
+          </div>
+        </div>
+      </a>
+
+      <nav class="hidden md:flex items-center gap-7 text-sm">
+        <a href="/" class="<%= navClass('beranda') %>">Beranda</a>
+        <a href="/profil" class="<%= navClass('profil') %>">Profil</a>
+        <a href="/prestasi" class="<%= navClass('prestasi') %>">Prestasi</a>
+        <a href="/publikasi" class="<%= navClass('publikasi') %>">Publikasi &amp; Galeri</a>
+      </nav>
+
+      <div class="flex items-center gap-3">
+        <a href="/booking" class="<%= bookingDesktopClass %>">Booking Talent</a>
+        <button id="mobile-menu-btn" type="button" aria-label="Buka menu navigasi" class="md:hidden p-2 text-hiqma-navy hover:bg-gray-100 rounded-lg">
+          <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="mobile-menu" class="hidden md:hidden border-t border-gray-100 bg-white px-4 py-4 space-y-2 shadow-inner">
+    <a href="/" class="<%= mobileClass('beranda') %>">Beranda</a>
+    <a href="/profil" class="<%= mobileClass('profil') %>">Profil</a>
+    <a href="/prestasi" class="<%= mobileClass('prestasi') %>">Prestasi</a>
+    <a href="/publikasi" class="<%= mobileClass('publikasi') %>">Publikasi &amp; Galeri</a>
+    <a href="/booking" class="<%= bookingMobileClass %>">Booking Talent</a>
+  </div>
+</header>

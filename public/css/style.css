@@ -187,3 +187,38 @@ header.header-scrolled .h-20 {
   height: 4rem !important; /* Smooth transition from 80px to 64px */
 }
 
+/* --- HERO SHADER SURFACE & FALLBACK --- */
+.hero-shader-surface {
+  background-color: #081933;
+  background-image:
+    radial-gradient(circle at 20% 20%, rgba(212, 175, 55, 0.22) 0%, transparent 48%),
+    radial-gradient(circle at 80% 75%, rgba(22, 62, 117, 0.72) 0%, transparent 55%),
+    linear-gradient(135deg, #081933 0%, #0F2D59 55%, #163e75 100%);
+}
+
+.hero-islamic-overlay {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Cg fill='%23d4af37' fill-opacity='0.045'%3E%3Cpath d='M0 0h80v80H0z' fill='none'/%3E%3Cpath d='M40 0l10 30 30 10-30 10-10 30-10-30-30-10 30-10zM0 40l10-10 10 10-10 10zM80 40l-10-10-10 10 10 10zM40 80l-10-10 10-10 10 10zM40 0l-10 10 10 10 10-10z'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* --- WELCOME MODAL --- */
+@keyframes welcomeFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.welcome-modal-panel {
+  animation: welcomeFadeUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .welcome-modal-panel {
+    animation: none;
+  }
+}
+

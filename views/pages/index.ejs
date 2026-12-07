@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Beranda | HIQMA UIN Syarif Hidayatullah Jakarta</title>
+  <link rel="icon" href="/Images/Logo-Hiqma-uinjkt.png">
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts import is also inside style.css -->
+  <link rel="stylesheet" href="/css/style.css">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            hiqma: {
+              navy: '#0F2D59',
+              navyLight: '#163e75',
+              gold: '#D4AF37',
+              goldHover: '#B89324',
+              cream: '#F9F8F6'
+            }
+          },
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-islamic-pattern min-h-screen flex flex-col font-sans">
+
+  <!-- ==========================================
+       NAVBAR / HEADER
+       ========================================== -->
+  <%- include('../partials/header', { activePage: 'beranda' }) %>
+
+  <!-- ==========================================
+       HERO SECTION (FULL TYPOGRAPHY + SHADER ART)
+       ========================================== -->
+  <section id="hero-section" class="hero-shader-surface relative overflow-hidden min-h-[76vh] sm:min-h-[82vh] flex items-center justify-center">
+    <canvas id="hero-shader-canvas" class="absolute inset-0 w-full h-full pointer-events-none" aria-hidden="true"></canvas>
+    <div class="hero-islamic-overlay absolute inset-0 pointer-events-none" aria-hidden="true"></div>
+    <div class="absolute inset-0 bg-gradient-to-b from-[#071730]/35 via-transparent to-[#071730]/55 pointer-events-none" aria-hidden="true"></div>
+
+    <div class="max-w-4xl mx-auto px-5 sm:px-6 lg:px-8 py-24 sm:py-32 text-center relative z-10 space-y-6">
+      <p class="inline-block px-4 py-1.5 rounded-full bg-white/10 border border-hiqma-gold/30 text-hiqma-gold text-[11px] sm:text-xs font-bold uppercase tracking-[0.22em]">
+        UIN Syarif Hidayatullah Jakarta
+      </p>
+
+      <div class="space-y-3">
+        <h1 class="text-5xl sm:text-7xl md:text-8xl font-extrabold tracking-tight text-white leading-none">
+          HIQMA
+        </h1>
+        <p class="text-2xl sm:text-3xl md:text-4xl font-serif italic text-hiqma-gold">
+          "Damai Bersama Al-Qur'an"
+        </p>
+      </div>
+
+      <p class="text-white/80 text-base sm:text-lg md:text-xl max-w-2xl mx-auto leading-relaxed">
+        Wadah pembinaan Al-Qur'an, seni Islami, dan pengembangan organisasi mahasiswa sejak 1988.
+      </p>
+
+      <div class="pt-2">
+        <a href="/profil" class="btn-gold inline-flex items-center justify-center px-8 py-4 rounded-2xl text-sm sm:text-base shadow-lg">
+          Kenali HIQMA
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==========================================
+       STRIP FAKTA PASTI
+       ========================================== -->
+  <section class="relative z-20 -mt-8 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-5xl mx-auto bg-white rounded-3xl border border-hiqma-navy/10 shadow-lg px-6 py-6 sm:py-7 grid grid-cols-2 lg:grid-cols-4 gap-6 text-center">
+      <div class="space-y-1">
+        <div class="text-2xl sm:text-3xl font-extrabold text-hiqma-navy">1988</div>
+        <div class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Tahun Berdiri</div>
+      </div>
+      <div class="space-y-1">
+        <div class="text-2xl sm:text-3xl font-extrabold text-hiqma-navy">3</div>
+        <div class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Sistem Pendidikan</div>
+      </div>
+      <div class="space-y-1">
+        <div class="text-2xl sm:text-3xl font-extrabold text-hiqma-navy">8</div>
+        <div class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Divisi Seni Qur'ani</div>
+      </div>
+      <div class="space-y-1">
+        <div class="text-2xl sm:text-3xl font-extrabold text-hiqma-gold">ASEAN</div>
+        <div class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Capaian Prestasi</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==========================================
+       SECTION: MENGAPA HIQMA? (4 PILAR AUTENTIK)
+       ========================================== -->
+  <section class="skew-bg-left py-20 sm:py-24 my-10 relative z-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-20 space-y-12">
+
+      <div class="text-center max-w-3xl mx-auto space-y-2 reveal-hidden">
+        <h2 class="text-3xl font-extrabold text-hiqma-navy gold-border-center">Mengapa HIQMA?</h2>
+        <p class="text-gray-500 text-sm pt-2">
+          Tiga sistem pembinaan terpadu dan rekam jejak prestasi yang melahirkan kader Qur'ani sejak 1988.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
+        <!-- Pilar 1: Pendidikan Al-Qur'an (PQ) -->
+        <article class="paper-card p-7 sm:p-8 border-t-4 border-hiqma-gold flex flex-col justify-between space-y-4 reveal-hidden reveal-delay-1">
+          <div class="space-y-3">
+            <span class="text-xs font-bold text-hiqma-gold uppercase tracking-widest block">01 · PQ</span>
+            <h3 class="text-xl font-extrabold text-hiqma-navy">Pendidikan Al-Qur'an</h3>
+            <p class="text-sm text-gray-600 leading-relaxed">
+              Pembinaan bertahap mulai dari dasar hukum bacaan (<em>tajwid</em>) hingga seni lagu Al-Qur'an (<em>nagham</em>) bersama para alumni dan ustaz berpengalaman, ditutup dengan program <strong>Pengabdian</strong> di masyarakat.
+            </p>
+          </div>
+          <div class="w-12 h-0.5 bg-hiqma-gold/70 rounded-full"></div>
+        </article>
+
+        <!-- Pilar 2: Pendidikan Divisi (PD) -->
+        <article class="paper-card p-7 sm:p-8 border-t-4 border-hiqma-navy flex flex-col justify-between space-y-4 reveal-hidden reveal-delay-2">
+          <div class="space-y-3">
+            <span class="text-xs font-bold text-hiqma-gold uppercase tracking-widest block">02 · PD</span>
+            <h3 class="text-xl font-extrabold text-hiqma-navy">Pendidikan Divisi</h3>
+            <p class="text-sm text-gray-600 leading-relaxed">
+              Pengasahan minat dan bakat secara mendalam melalui <strong>8 divisi resmi</strong>: Tilawah, Tahfidz, Syarhil Qur'an (termasuk pelatihan MC), Shalawat, Hadrah, Qasidah, Marawis, dan Kaligrafi.
+            </p>
+          </div>
+          <div class="w-12 h-0.5 bg-hiqma-gold/70 rounded-full"></div>
+        </article>
+
+        <!-- Pilar 3: Pendidikan Organisasi (PO) -->
+        <article class="paper-card p-7 sm:p-8 border-t-4 border-hiqma-navy flex flex-col justify-between space-y-4 reveal-hidden reveal-delay-3">
+          <div class="space-y-3">
+            <span class="text-xs font-bold text-hiqma-gold uppercase tracking-widest block">03 · PO</span>
+            <h3 class="text-xl font-extrabold text-hiqma-navy">Pendidikan Organisasi</h3>
+            <p class="text-sm text-gray-600 leading-relaxed">
+              Ruang menempa keterampilan berorganisasi—dari komunikasi, manajemen waktu, dan penyelesaian konflik hingga daya tahan mengelola program kerja rutin maupun agenda berskala besar.
+            </p>
+          </div>
+          <div class="w-12 h-0.5 bg-hiqma-gold/70 rounded-full"></div>
+        </article>
+
+        <!-- Pilar 4: Rekam Jejak Prestasi -->
+        <article class="paper-card p-7 sm:p-8 border-t-4 border-hiqma-gold flex flex-col justify-between space-y-4 reveal-hidden reveal-delay-4">
+          <div class="space-y-3">
+            <span class="text-xs font-bold text-hiqma-gold uppercase tracking-widest block">04 · Prestasi</span>
+            <h3 class="text-xl font-extrabold text-hiqma-navy">Rekam Jejak Prestasi</h3>
+            <p class="text-sm text-gray-600 leading-relaxed">
+              Konsistensi kader HIQMA meraih penghargaan dan mengharumkan almamater di ajang Musabaqah Tilawatil Qur'an dan festival seni Islami dari tingkat regional hingga ASEAN.
+            </p>
+          </div>
+          <div class="w-12 h-0.5 bg-hiqma-gold/70 rounded-full"></div>
+        </article>
+      </div>
+
+      <div class="text-center pt-2 reveal-hidden">
+        <a href="/profil#pendidikan" class="inline-flex items-center gap-1.5 text-sm font-bold text-hiqma-navy hover:text-hiqma-gold transition-colors">
+          Pelajari detail Sistem Pendidikan HIQMA
+          <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
+        </a>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ==========================================
+       SECTION: HIGHLIGHT PRESTASI
+       ========================================== -->
+  <section class="py-16 sm:py-20 relative z-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 reveal-hidden">
+        <div class="space-y-2">
+          <h2 class="text-xs font-bold text-hiqma-gold uppercase tracking-widest">Rekam Jejak Gemilang</h2>
+          <h3 class="text-3xl font-extrabold text-hiqma-navy gold-border-bottom">Prestasi</h3>
+        </div>
+        <a href="/prestasi" class="text-hiqma-navy hover:text-hiqma-gold font-bold text-sm flex items-center gap-1 group">
+          Lihat Semua Prestasi
+          <svg class="h-4 w-4 group-hover:translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
+        </a>
+      </div>
+
+      <!-- 3 Featured Trophy Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+
+        <!-- Card 1: ASEAN International -->
+        <div class="paper-card overflow-hidden flex flex-col reveal-hidden reveal-delay-1">
+          <div style="background:linear-gradient(135deg,#4c1d95,#1e1b4b)" class="px-5 py-5 flex items-center gap-3">
+            <span class="text-4xl">🌍</span>
+            <div>
+              <div class="text-yellow-300 font-extrabold text-sm">Juara 3 — Internasional</div>
+              <div class="text-purple-200 text-xs font-semibold">MTQ Tingkat ASEAN</div>
+            </div>
+          </div>
+          <div class="p-5 flex-grow">
+            <p class="text-hiqma-navy font-bold text-sm leading-snug">Ihtifal Malaysia — Tingkat ASEAN</p>
+            <p class="text-gray-400 text-xs mt-1">Kader HIQMA menorehkan nama di pentas internasional dalam Musabaqah Tilawatil Qur'an tingkat ASEAN.</p>
+          </div>
+          <div class="px-5 pb-4 flex justify-between items-center border-t border-gray-50 pt-3">
+            <span class="text-xs text-gray-400 font-bold">2017</span>
+            <span class="px-2.5 py-1 rounded-full text-[10px] font-bold border bg-purple-50 text-purple-700 border-purple-200">Internasional</span>
+          </div>
+        </div>
+
+        <!-- Card 2: National Juara 1 MTQ -->
+        <div class="paper-card overflow-hidden flex flex-col reveal-hidden reveal-delay-2">
+          <div style="background:linear-gradient(135deg,#fef9c3,#fde68a,#f59e0b)" class="px-5 py-5 flex items-center gap-3">
+            <span class="text-4xl">🥇</span>
+            <div>
+              <div class="text-yellow-900 font-extrabold text-sm">Juara 1 — Nasional</div>
+              <div class="text-yellow-800 opacity-80 text-xs font-semibold">Musabaqah Syarhil Qur'an</div>
+            </div>
+          </div>
+          <div class="p-5 flex-grow">
+            <p class="text-hiqma-navy font-bold text-sm leading-snug">Festival HAWASI Al-Qur'an UII</p>
+            <p class="text-gray-400 text-xs mt-1">Delegasi Syarhil Qur'an HIQMA tampil memukau di ajang festival Al-Qur'an tingkat nasional.</p>
+          </div>
+          <div class="px-5 pb-4 flex justify-between items-center border-t border-gray-50 pt-3">
+            <span class="text-xs text-gray-400 font-bold">2021</span>
+            <span class="px-2.5 py-1 rounded-full text-[10px] font-bold border bg-red-50 text-red-600 border-red-100">Nasional</span>
+          </div>
+        </div>
+
+        <!-- Card 3: MTQ National 2022 -->
+        <div class="paper-card overflow-hidden flex flex-col reveal-hidden reveal-delay-3">
+          <div style="background:linear-gradient(135deg,#fef9c3,#fde68a,#f59e0b)" class="px-5 py-5 flex items-center gap-3">
+            <span class="text-4xl">🥇</span>
+            <div>
+              <div class="text-yellow-900 font-extrabold text-sm">Juara 1 — Nasional</div>
+              <div class="text-yellow-800 opacity-80 text-xs font-semibold">MTQ Putra PESONA I PTKIN</div>
+            </div>
+          </div>
+          <div class="p-5 flex-grow">
+            <p class="text-hiqma-navy font-bold text-sm leading-snug">UIN Sunan Gunung Djati Bandung</p>
+            <p class="text-gray-400 text-xs mt-1">Kader terbaik Tilawah merebut juara satu tingkat nasional di ajang PESONA I PTKIN antar kampus Islam.</p>
+          </div>
+          <div class="px-5 pb-4 flex justify-between items-center border-t border-gray-50 pt-3">
+            <span class="text-xs text-gray-400 font-bold">2022</span>
+            <span class="px-2.5 py-1 rounded-full text-[10px] font-bold border bg-red-50 text-red-600 border-red-100">Nasional</span>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ==========================================
+       SECTION: LATEST PUBLICATIONS
+       ========================================== -->
+  <section class="skew-bg-right py-24 my-12 relative z-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-20">
+
+      <div class="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-4 reveal-hidden">
+        <div class="space-y-2">
+          <h2 class="text-xs font-bold text-hiqma-gold uppercase tracking-widest">Warta &amp; Catatan</h2>
+          <h3 class="text-3xl font-extrabold text-hiqma-navy gold-border-bottom">Publikasi Terbaru</h3>
+        </div>
+        <a href="/publikasi" class="text-hiqma-navy hover:text-hiqma-gold font-bold text-sm flex items-center gap-1">
+          Lihat Semua Publikasi
+          <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
+        </a>
+      </div>
+
+      <!-- Articles Grid (Auto wraps to 3 columns per row) -->
+      <div id="latest-articles-grid" class="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div class="col-span-3 text-center py-12 text-gray-400">
+          Sedang memuat publikasi terbaru...
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==========================================
+       WELCOME MODAL (OPSI B + ALIF & ELIF)
+       ========================================== -->
+  <div id="welcome-modal" class="fixed inset-0 z-[60] hidden items-center justify-center p-4 bg-[#071730]/75 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="welcome-modal-title">
+    <div class="max-w-lg w-full max-h-[90vh] overflow-y-auto rounded-3xl bg-white shadow-2xl border border-hiqma-gold/30 welcome-modal-panel relative">
+      <button id="welcome-modal-close" type="button" aria-label="Tutup sambutan" class="absolute top-3.5 right-3.5 z-20 h-9 w-9 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition-colors">
+        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+
+      <div class="bg-islamic-dark px-6 pt-8 pb-4 text-center relative overflow-hidden">
+        <div class="flex items-end justify-center gap-3 sm:gap-5 relative z-10">
+          <img src="/Images/alif.png" alt="Alif - Maskot HIQMA" class="h-32 sm:h-40 w-auto object-contain drop-shadow-xl">
+          <img src="/Images/elif.png" alt="Elif - Maskot HIQMA" class="h-32 sm:h-40 w-auto object-contain drop-shadow-xl">
+        </div>
+      </div>
+
+      <div class="p-6 sm:p-8 text-center space-y-4">
+        <span class="inline-block text-[11px] font-bold text-hiqma-gold uppercase tracking-[0.2em]">
+          Assalamu'alaikum
+        </span>
+        <h2 id="welcome-modal-title" class="text-xl sm:text-2xl font-extrabold text-hiqma-navy leading-snug">
+          Selamat Datang di Website Baru HIQMA
+        </h2>
+        <p class="text-sm text-gray-600 leading-relaxed">
+          Salam hangat dari <strong>Alif &amp; Elif</strong>! Jelajahi sejarah, sistem pendidikan Al-Qur'an dan seni Islami, rekam jejak prestasi, publikasi kegiatan, hingga layanan Booking Talent HIQMA UIN Syarif Hidayatullah Jakarta.
+        </p>
+        <div class="pt-2">
+          <button id="welcome-modal-cta" type="button" class="btn-gold w-full sm:w-auto px-8 py-3 rounded-2xl text-sm shadow-md">
+            Jelajahi Website
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       FOOTER
+       ========================================== -->
+  <%- include('../partials/footer') %>
+
+  <script src="/js/hero-shader.js" defer></script>
+  <script>
+    // Toggle mobile navigation menu
+    const btn = document.getElementById('mobile-menu-btn');
+    const menu = document.getElementById('mobile-menu');
+
+    btn.addEventListener('click', () => {
+      menu.classList.toggle('hidden');
+    });
+
+    // Sticky Header Scroll Animation
+    const header = document.querySelector('header');
+    window.addEventListener('scroll', () => {
+      if (window.scrollY > 20) {
+        header.classList.add('header-scrolled');
+      } else {
+        header.classList.remove('header-scrolled');
+      }
+    });
+
+    // Scroll Reveal Animation using Intersection Observer
+    const revealElements = document.querySelectorAll('.reveal-hidden');
+    const revealObserver = new IntersectionObserver((entries, observer) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('reveal-visible');
+          // Once revealed, stop observing to optimize performance
+          observer.unobserve(entry.target);
+        }
+      });
+    }, {
+      threshold: 0.1, // Trigger when 10% of element is in view
+      rootMargin: '0px 0px -50px 0px' // Slightly trigger before entering viewport
+    });
+
+    revealElements.forEach(el => revealObserver.observe(el));
+
+    // Welcome Modal (1x per session)
+    (function initWelcomeModal() {
+      const modal = document.getElementById('welcome-modal');
+      const closeBtn = document.getElementById('welcome-modal-close');
+      const ctaBtn = document.getElementById('welcome-modal-cta');
+      if (!modal) return;
+
+      const STORAGE_KEY = 'hiqma_welcome_seen';
+      let alreadySeen = false;
+      try {
+        alreadySeen = sessionStorage.getItem(STORAGE_KEY) === '1';
+      } catch {
+        alreadySeen = false;
+      }
+      if (alreadySeen) return;
+
+      function closeModal() {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        try {
+          sessionStorage.setItem(STORAGE_KEY, '1');
+        } catch {
+          // Ignore storage restrictions
+        }
+      }
+
+      setTimeout(() => {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }, 350);
+
+      if (closeBtn) closeBtn.addEventListener('click', closeModal);
+      if (ctaBtn) ctaBtn.addEventListener('click', closeModal);
+
+      modal.addEventListener('click', (event) => {
+        if (event.target === modal) closeModal();
+      });
+
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && !modal.classList.contains('hidden')) {
+          closeModal();
+        }
+      });
+    })();
+
+    // Fetch and Render Latest 3 Articles from Database
+    async function loadLatestArticles() {
+      const grid = document.getElementById('latest-articles-grid');
+      try {
+        const response = await fetch('/api/publikasi');
+        if (!response.ok) throw new Error('Gagal mengambil data publikasi');
+        const resData = await response.json();
+
+        if (resData.status !== 'success' || !Array.isArray(resData.data)) {
+          throw new Error('Format data tidak valid');
+        }
+
+        const publishedArticles = resData.data;
+
+        if (publishedArticles.length === 0) {
+          grid.innerHTML = '<div class="col-span-3 text-center py-12 text-gray-400">Belum ada artikel publikasi terbaru.</div>';
+          return;
+        }
+
+        // Take only top 3
+        const latestThree = publishedArticles.slice(0, 3);
+
+        let html = '';
+        latestThree.forEach((art) => {
+          // Format date helper
+          const dateStr = new Date(art.created_at).toLocaleDateString('id-ID', {
+            day: 'numeric',
+            month: 'long',
+            year: 'numeric'
+          });
+
+          // Determine cover image
+          const thumbnail = art.thumbnail || '/Images/Logo-Hiqma-uinjkt.png';
+          const coverImg = `<img class="w-full h-full object-cover transition-transform duration-500 hover:scale-110" src="${thumbnail}" alt="${art.judul}">`;
+
+          // Strip HTML tags for clean body excerpt
+          const tempDiv = document.createElement('div');
+          tempDiv.innerHTML = art.isi;
+          const plainText = tempDiv.textContent || tempDiv.innerText || "";
+
+          html += `
+            <article class="paper-card overflow-hidden flex flex-col justify-between reveal-hidden reveal-visible">
+              <div>
+                <div class="h-48 bg-gray-200 relative overflow-hidden flex items-center justify-center border-b border-gray-100">
+                  <a href="/publikasi/detail/${art.id_publikasi}" class="h-full w-full block">
+                    ${coverImg}
+                  </a>
+                </div>
+                <div class="p-6 space-y-3">
+                  <span class="text-[10px] font-bold text-hiqma-gold uppercase tracking-widest">${art.kategori || 'Berita'}</span>
+                  <h4 class="text-base font-bold text-hiqma-navy hover:text-hiqma-gold transition-colors">
+                    <a href="/publikasi/detail/${art.id_publikasi}">${art.judul}</a>
+                  </h4>
+                  <p class="text-gray-500 text-xs leading-relaxed line-clamp-3">
+                    ${plainText}
+                  </p>
+                </div>
+              </div>
+              <div class="px-6 pb-6 pt-4 border-t border-gray-50 flex items-center justify-between text-[10px] text-gray-400">
+                <span>${dateStr}</span>
+                <span class="font-semibold text-hiqma-navy">Oleh: Humas</span>
+              </div>
+            </article>
+          `;
+        });
+
+        grid.innerHTML = html;
+      } catch (err) {
+        console.error(err);
+        grid.innerHTML = '<div class="col-span-3 text-center py-12 text-red-500">Gagal memuat artikel terbaru.</div>';
+      }
+    }
+
+    // Call on load
+    document.addEventListener('DOMContentLoaded', loadLatestArticles);
+  </script>
+</body>
+</html>

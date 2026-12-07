@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Profil Organisasi | HIQMA UIN Syarif Hidayatullah Jakarta</title>
+  <link rel="icon" href="/Images/Logo-Hiqma-uinjkt.png">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/css/style.css">
+  
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            hiqma: {
+              navy: '#0F2D59',
+              navyLight: '#163e75',
+              gold: '#D4AF37',
+              goldHover: '#B89324',
+              cream: '#F9F8F6'
+            }
+          },
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-islamic-pattern min-h-screen flex flex-col font-sans">
+
+  <%- include('../partials/header', { activePage: 'profil' }) %>
+
+  <!-- ==========================================
+       HERO BANNER
+       ========================================== -->
+  <section class="bg-islamic-dark text-white py-16 relative overflow-hidden">
+    <div class="absolute inset-0 bg-gradient-to-r from-hiqma-navy to-hiqma-navyLight z-0"></div>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center space-y-3">
+      <h1 class="text-3xl sm:text-4xl font-extrabold text-white">Mengenal HIQMA</h1>
+      <p class="text-hiqma-gold font-serif italic text-base sm:text-lg">
+        Sejarah perjuangan, visi ketakwaan, sistem pendidikan, dan atribut kebanggaan organisasi
+      </p>
+    </div>
+  </section>
+
+  <!-- ==========================================
+       TAB NAVIGATION
+       ========================================== -->
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="flex flex-wrap justify-center border-b border-gray-200 gap-2 sm:gap-6">
+      <button onclick="switchTab('sejarah-visi')" id="tab-btn-sejarah-visi" class="tab-btn py-4 px-4 font-bold text-sm sm:text-base border-b-2 border-hiqma-navy text-hiqma-navy focus:outline-none transition-all">
+        Sejarah & Visi Misi
+      </button>
+      <button onclick="switchTab('pendidikan')" id="tab-btn-pendidikan" class="tab-btn py-3 sm:py-4 px-4 font-semibold text-sm sm:text-base border-b-2 border-transparent text-gray-500 hover:text-hiqma-navy focus:outline-none transition-all">
+        Sistem Pendidikan
+      </button>
+      <button onclick="switchTab('atribut')" id="tab-btn-atribut" class="tab-btn py-4 px-4 font-semibold text-sm sm:text-base border-b-2 border-transparent text-gray-500 hover:text-hiqma-navy focus:outline-none transition-all">
+        Atribut & Lambang
+      </button>
+    </div>
+  </section>
+
+  <!-- ==========================================
+       TAB CONTENT 1: SEJARAH & VISI MISI
+       ========================================== -->
+  <main id="tab-content-sejarah-visi" class="tab-pane max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-12">
+    
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+      
+      <!-- Sejarah Detail -->
+      <div class="lg:col-span-8 space-y-6 reveal-hidden">
+        <h2 class="text-2xl font-extrabold text-hiqma-navy gold-border-bottom">Latar Belakang Pendirian</h2>
+        <div class="text-gray-600 text-sm leading-relaxed space-y-4">
+          <p>
+            <strong>Himpunan Qari dan Qariah Mahasiswa (HIQMA)</strong> UIN Syarif Hidayatullah Jakarta didirikan pada <strong>11 Oktober 1988</strong>. Gagasan ini lahir dari inisiatif para pendiri, antara lain <strong>Ustaz Dimyati</strong>, <strong>Ustaz al-Hamidi (alm.)</strong>, dan <strong>Ustaz Mahsun Salim</strong> di Musala An-Nur Pandeglang, Banten.
+          </p>
+          <p>
+            Pendirian HIQMA didasari atas keprihatinan para pendiri mengenai sulitnya mencari Qari' dan Qari'ah berbakat untuk mengisi berbagai prosesi keagamaan di lingkungan kampus UIN Jakarta pada waktu itu. Melalui obrolan hangat, mereka bersepakat membentuk wadah khusus untuk mengasah potensi mahasiswa di bidang seni pembacaan Al-Qur'an.
+          </p>
+          <p>
+            Meski pada awal masa pendirian menghadapi berbagai kendala, perjuangan tersebut akhirnya mendapat restu dari Pembantu Rektor Bidang Kemahasiswaan saat itu, Dr. H. Aqib Suminto, yang terkenal sangat mengapresiasi syiar seni Al-Qur'an. HIQMA pun akhirnya resmi disahkan sebagai Unit Kegiatan Mahasiswa (UKM) resmi di tingkat universitas.
+          </p>
+          <p>
+            Kini, HIQMA tidak hanya berfokus pada seni suara (Tilawah, Shalawat, Hadrah, Marawis, Qasidah, Syarhil), melainkan juga mengembangkan divisi Tahfiz (hafalan Al-Qur'an), Kaligrafi arab, serta kemampuan public speaking (MC).
+          </p>
+        </div>
+      </div>
+
+      <!-- Pendiri & Profil Ringkas -->
+      <div class="lg:col-span-4 space-y-6 reveal-hidden reveal-delay-1">
+        <div class="paper-card p-6 border-t-4 border-hiqma-gold">
+          <h4 class="font-bold text-hiqma-navy text-base mb-4">Tokoh Perintis & Pendiri</h4>
+          <ul class="space-y-3 text-xs text-gray-600">
+            <li class="flex items-center gap-2">
+              <span class="w-1.5 h-1.5 rounded-full bg-hiqma-gold"></span> Ustaz Dimyati
+            </li>
+            <li class="flex items-center gap-2">
+              <span class="w-1.5 h-1.5 rounded-full bg-hiqma-gold"></span> Ustaz al-Hamidi (Almarhum)
+            </li>
+            <li class="flex items-center gap-2">
+              <span class="w-1.5 h-1.5 rounded-full bg-hiqma-gold"></span> Ustaz Mahsun Salim
+            </li>
+            <li class="flex items-center gap-2">
+              <span class="w-1.5 h-1.5 rounded-full bg-hiqma-gold"></span> Ustazah Hj. Tatu Uyainah
+            </li>
+            <li class="flex items-center gap-2">
+              <span class="w-1.5 h-1.5 rounded-full bg-hiqma-gold"></span> Ustaz Hanif Fahfri (Almarhum)
+            </li>
+          </ul>
+        </div>
+
+        <div class="paper-card p-6 bg-hiqma-navy text-white text-center space-y-3">
+          <span class="text-xs text-hiqma-gold tracking-widest font-bold uppercase">MOTO KAMI</span>
+          <h3 class="text-xl font-serif italic font-normal text-white">"Damai bersama Al-Qur'an"</h3>
+          <p class="text-white/60 text-[10px] leading-relaxed">
+            Menanamkan nilai-nilai kedamaian Al-Qur'an di dalam kehidupan berorganisasi serta pengabdian masyarakat.
+          </p>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Visi & Misi Detailed -->
+    <div class="bg-white p-8 rounded-3xl border border-gray-100 shadow-sm grid grid-cols-1 md:grid-cols-2 gap-8 reveal-hidden reveal-delay-2">
+      <div class="space-y-4">
+        <h3 class="text-xl font-bold text-hiqma-navy border-b border-gray-100 pb-2">Visi Organisasi</h3>
+        <p class="text-gray-600 text-sm leading-relaxed">
+          Menjadi lembaga mahasiswa yang membentuk insan akademis yang beriman dan bertakwa kepada Allah Swt., memiliki wawasan dan kecintaan terhadap Al-Qur’an dan seni islami, serta mampu mengembangkan potensi dan keterampilan seni islami tersebut sebagai media dakwah di tengah-tengah masyarakat.
+        </p>
+      </div>
+      <div class="space-y-4">
+        <h3 class="text-xl font-bold text-hiqma-navy border-b border-gray-100 pb-2">Misi Organisasi</h3>
+        <ol class="text-gray-600 text-sm leading-relaxed list-decimal list-inside space-y-3">
+          <li>Membina dan mengembangkan potensi dan kreativitas seni islami mahasiswa.</li>
+          <li>Membina para mahasiswa dalam mendalami dan mengaplikasikan Al-Qur’an dalam kehidupannya sehari-hari.</li>
+          <li>Memasyarakatkan seni islami di tengah-tengah masyarakat kampus khususnya dan masyarakat muslim umumnya demi menegakkan syiar Islam.</li>
+        </ol>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ==========================================
+       TAB CONTENT 2: SISTEM PENDIDIKAN
+       ========================================== -->
+  <main id="tab-content-pendidikan" class="tab-pane max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-10 hidden">
+    <div class="text-center max-w-3xl mx-auto space-y-2 reveal-hidden">
+      <span class="text-xs font-bold text-hiqma-gold uppercase tracking-widest">Tiga Pilar Pembinaan</span>
+      <h2 class="text-2xl sm:text-3xl font-extrabold text-hiqma-navy">Sistem Pendidikan HIQMA</h2>
+      <p class="text-gray-500 text-sm">
+        Kurikulum pembinaan terpadu yang membentuk kualitas bacaan Al-Qur'an, keahlian seni Islami, dan ketangguhan berorganisasi.
+      </p>
+    </div>
+
+    <div class="space-y-8">
+      <!-- 01 · Pendidikan Al-Qur'an (PQ) -->
+      <section class="paper-card p-6 sm:p-8 border-t-4 border-hiqma-gold reveal-hidden">
+        <div class="flex flex-col md:flex-row md:items-start gap-6">
+          <div class="md:w-1/3 space-y-2">
+            <span class="text-xs font-bold text-hiqma-gold uppercase tracking-widest">01 · PQ</span>
+            <h3 class="text-xl sm:text-2xl font-extrabold text-hiqma-navy gold-border-bottom pb-1">Pendidikan Al-Qur'an</h3>
+          </div>
+          <div class="md:w-2/3 space-y-3 text-sm text-gray-600 leading-relaxed">
+            <p>
+              Pembinaan dasar hingga lanjutan yang wajib diikuti anggota HIQMA—dimulai dari penguatan hukum bacaan (<em>tajwid</em> dan <em>makharijul huruf</em>) hingga penguasaan seni lagu Al-Qur'an (<em>nagham</em>).
+            </p>
+            <p>
+              Proses belajar dibimbing langsung oleh para alumni HIQMA dan ustaz berpengalaman. Di akhir rangkaian Pendidikan Al-Qur'an, setiap peserta melaksanakan program <strong>Pengabdian</strong> sebagai bentuk pengamalan ilmu di tengah masyarakat.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 02 · Pendidikan Divisi (PD) -->
+      <section class="paper-card p-6 sm:p-8 border-t-4 border-hiqma-navy reveal-hidden">
+        <div class="space-y-6">
+          <div class="max-w-3xl space-y-2">
+            <span class="text-xs font-bold text-hiqma-gold uppercase tracking-widest">02 · PD</span>
+            <h3 class="text-xl sm:text-2xl font-extrabold text-hiqma-navy gold-border-bottom pb-1">Pendidikan Divisi</h3>
+            <p class="text-sm text-gray-600 leading-relaxed pt-2">
+              Pembinaan minat dan bakat secara mendalam sesuai bidang seni pilihan melalui <strong>8 divisi resmi HIQMA</strong>. Khusus pelatihan MC dibina di bawah Divisi Syarhil Qur'an.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-hiqma-cream/70 border border-hiqma-navy/10 rounded-2xl p-4 space-y-1.5">
+              <span class="text-[11px] font-bold text-hiqma-gold tracking-wider uppercase">01</span>
+              <h4 class="text-sm font-extrabold text-hiqma-navy">Tilawah</h4>
+              <p class="text-xs text-gray-600 leading-relaxed">Seni melantunkan ayat suci Al-Qur'an dengan keindahan nagham dan tajwid.</p>
+            </div>
+            <div class="bg-hiqma-cream/70 border border-hiqma-navy/10 rounded-2xl p-4 space-y-1.5">
+              <span class="text-[11px] font-bold text-hiqma-gold tracking-wider uppercase">02</span>
+              <h4 class="text-sm font-extrabold text-hiqma-navy">Tahfidz</h4>
+              <p class="text-xs text-gray-600 leading-relaxed">Bimbingan hafalan Al-Qur'an, murajaah berkala, dan pendalaman makna ayat.</p>
+            </div>
+            <div class="bg-hiqma-cream/70 border border-hiqma-navy/10 rounded-2xl p-4 space-y-1.5">
+              <span class="text-[11px] font-bold text-hiqma-gold tracking-wider uppercase">03</span>
+              <h4 class="text-sm font-extrabold text-hiqma-navy">Syarhil Qur'an</h4>
+              <p class="text-xs text-gray-600 leading-relaxed">Kolaborasi syarah, tilawah, terjemah puitis, sekaligus wadah pembinaan public speaking &amp; MC.</p>
+            </div>
+            <div class="bg-hiqma-cream/70 border border-hiqma-navy/10 rounded-2xl p-4 space-y-1.5">
+              <span class="text-[11px] font-bold text-hiqma-gold tracking-wider uppercase">04</span>
+              <h4 class="text-sm font-extrabold text-hiqma-navy">Shalawat</h4>
+              <p class="text-xs text-gray-600 leading-relaxed">Seni tarik suara Islami yang berfokus pada lantunan pujian kepada Nabi Muhammad SAW.</p>
+            </div>
+            <div class="bg-hiqma-cream/70 border border-hiqma-navy/10 rounded-2xl p-4 space-y-1.5">
+              <span class="text-[11px] font-bold text-hiqma-gold tracking-wider uppercase">05</span>
+              <h4 class="text-sm font-extrabold text-hiqma-navy">Hadrah</h4>
+              <p class="text-xs text-gray-600 leading-relaxed">Seni musik perkusi rebana klasik dengan syair pujian Islami berirama dinamis.</p>
+            </div>
+            <div class="bg-hiqma-cream/70 border border-hiqma-navy/10 rounded-2xl p-4 space-y-1.5">
+              <span class="text-[11px] font-bold text-hiqma-gold tracking-wider uppercase">06</span>
+              <h4 class="text-sm font-extrabold text-hiqma-navy">Qasidah</h4>
+              <p class="text-xs text-gray-600 leading-relaxed">Seni musik vokal dan instrumental bernuansa Timur Tengah dengan pesan dakwah.</p>
+            </div>
+            <div class="bg-hiqma-cream/70 border border-hiqma-navy/10 rounded-2xl p-4 space-y-1.5">
+              <span class="text-[11px] font-bold text-hiqma-gold tracking-wider uppercase">07</span>
+              <h4 class="text-sm font-extrabold text-hiqma-navy">Marawis</h4>
+              <p class="text-xs text-gray-600 leading-relaxed">Seni perkusi Islami dengan tempo cepat dan enerjik untuk memeriahkan acara.</p>
+            </div>
+            <div class="bg-hiqma-cream/70 border border-hiqma-navy/10 rounded-2xl p-4 space-y-1.5">
+              <span class="text-[11px] font-bold text-hiqma-gold tracking-wider uppercase">08</span>
+              <h4 class="text-sm font-extrabold text-hiqma-navy">Kaligrafi</h4>
+              <p class="text-xs text-gray-600 leading-relaxed">Seni menulis indah dan melukis ayat Al-Qur'an sesuai berbagai kaidah khat Arab.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 03 · Pendidikan Organisasi (PO) -->
+      <section class="paper-card p-6 sm:p-8 border-t-4 border-hiqma-gold reveal-hidden">
+        <div class="flex flex-col md:flex-row md:items-start gap-6">
+          <div class="md:w-1/3 space-y-2">
+            <span class="text-xs font-bold text-hiqma-gold uppercase tracking-widest">03 · PO</span>
+            <h3 class="text-xl sm:text-2xl font-extrabold text-hiqma-navy gold-border-bottom pb-1">Pendidikan Organisasi</h3>
+          </div>
+          <div class="md:w-2/3 space-y-3 text-sm text-gray-600 leading-relaxed">
+            <p>
+              Ruang penempaan kepemimpinan dan tata kelola organisasi bagi seluruh kader HIQMA agar tidak hanya cakap di panggung seni, tetapi juga siap bekerja dalam tim.
+            </p>
+            <p>
+              Materi dan praktiknya mencakup komunikasi efektif, manajemen waktu, penyelesaian konflik, serta daya tahan dalam merancang dan mengeksekusi program kerja rutin maupun agenda berskala besar.
+            </p>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- ==========================================
+       TAB CONTENT 3: ATRIBUT
+       ========================================== -->
+  <main id="tab-content-atribut" class="tab-pane max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-12 hidden">
+    
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      
+      <!-- Bendera & Logo -->
+      <div class="lg:col-span-6 space-y-6">
+        <h3 class="text-xl font-bold text-hiqma-navy gold-border-bottom">Makna Atribut Logo & Bendera</h3>
+        
+        <div class="space-y-4 text-xs text-gray-600">
+          <div class="bg-white p-5 rounded-2xl border border-gray-100 flex gap-4">
+            <div class="flex-shrink-0 h-10 w-10 bg-hiqma-navy/5 rounded-xl flex items-center justify-center font-bold text-hiqma-navy">1</div>
+            <p class="leading-relaxed">
+              <strong>Bentuk Lingkaran:</strong> Melambangkan kebulatan tekad dari seluruh anggota untuk memperjuangkan syiar Islam.
+            </p>
+          </div>
+          <div class="bg-white p-5 rounded-2xl border border-gray-100 flex gap-4">
+            <div class="flex-shrink-0 h-10 w-10 bg-hiqma-navy/5 rounded-xl flex items-center justify-center font-bold text-hiqma-navy">2</div>
+            <p class="leading-relaxed">
+              <strong>Khat Khufi:</strong> Gambar tulisan "HIQMA" berbentuk kaligrafi Al-Qur'an jenis khufi tegak melambangkan tujuan yang satu, hubungan vertikal vertikal langsung dengan Sang Pencipta (Hablum minallah).
+            </p>
+          </div>
+          <div class="bg-white p-5 rounded-2xl border border-gray-100 flex gap-4">
+            <div class="flex-shrink-0 h-10 w-10 bg-hiqma-navy/5 rounded-xl flex items-center justify-center font-bold text-hiqma-navy">3</div>
+            <p class="leading-relaxed">
+              <strong>Warna Biru Solid & Putih:</strong> Biru solid melambangkan kedalaman wawasan serta ketenangan berpikir. Putih melambangkan kesucian niat dalam berdakwah.
+            </p>
+          </div>
+          <div class="bg-white p-5 rounded-2xl border border-gray-100 flex gap-4">
+            <div class="flex-shrink-0 h-10 w-10 bg-hiqma-navy/5 rounded-xl flex items-center justify-center font-bold text-hiqma-navy">4</div>
+            <p class="leading-relaxed">
+              <strong>Dua Bintang:</strong> Terletak di sisi kanan dan kiri, melambangkan Ketauhidan (mengesakan Allah) serta usaha mencapai cita-cita setinggi langit.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Seragam PDH & PDK -->
+      <div class="lg:col-span-6 space-y-6">
+        <h3 class="text-xl font-bold text-hiqma-navy gold-border-bottom">Seragam Kebanggaan</h3>
+        
+        <div class="paper-card p-6 space-y-4">
+          <div>
+            <h4 class="font-bold text-hiqma-navy text-sm">Pakaian Dinas Harian (PDH)</h4>
+            <p class="text-xs text-gray-500 mt-1 leading-relaxed">
+              Kemeja hitam dengan tulisan "HIQMA" ber-font Footlight MT Light di dada kiri, name tag di dada kanan, pin pengurus di atas name tag, dan bendera/logo di lengan kanan. Dipakai saat bertugas harian di kampus maupun kepanitiaan.
+            </p>
+          </div>
+          <div class="border-t border-gray-100 pt-4">
+            <h4 class="font-bold text-hiqma-navy text-sm">Pakaian Dinas Khusus (PDK)</h4>
+            <p class="text-xs text-gray-500 mt-1 leading-relaxed">
+              Jas almamater resmi kampus UIN Syarif Hidayatullah Jakarta (berwarna biru terang) dengan tambahan kelengkapan atribut pin kepengurusan dan logo HIQMA di lengan kanan, yang dikenakan pada acara seremonial resmi universitas.
+            </p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+  </main>
+
+  <!-- ==========================================
+       FOOTER
+       ========================================== -->
+  <%- include('../partials/footer') %>
+
+  <script>
+    // Toggle mobile navigation menu
+    const btn = document.getElementById('mobile-menu-btn');
+    const menu = document.getElementById('mobile-menu');
+
+    btn.addEventListener('click', () => {
+      menu.classList.toggle('hidden');
+    });
+
+    // Switch profile tabs
+    function switchTab(tabId) {
+      // Hide all pane elements
+      document.querySelectorAll('.tab-pane').forEach(el => el.classList.add('hidden'));
+      // Remove border styling from all tab buttons
+      document.querySelectorAll('.tab-btn').forEach(el => {
+        el.classList.remove('border-hiqma-navy', 'text-hiqma-navy');
+        el.classList.add('border-transparent', 'text-gray-500');
+      });
+
+      // Show active tab pane
+      document.getElementById('tab-content-' + tabId).classList.remove('hidden');
+      // Style active button
+      const activeBtn = document.getElementById('tab-btn-' + tabId);
+      activeBtn.classList.remove('border-transparent', 'text-gray-500');
+      activeBtn.classList.add('border-hiqma-navy', 'text-hiqma-navy');
+    }
+
+    const initialHash = window.location.hash.replace('#', '');
+    if (initialHash && document.getElementById('tab-content-' + initialHash)) {
+      switchTab(initialHash);
+    }
+
+    // Scroll Reveal Animation using Intersection Observer
+    const revealElements = document.querySelectorAll('.reveal-hidden');
+    const revealObserver = new IntersectionObserver((entries, observer) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('reveal-visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, {
+      threshold: 0.1,
+      rootMargin: '0px 0px -50px 0px'
+    });
+    revealElements.forEach(el => revealObserver.observe(el));
+  </script>
+</body>
+</html>
