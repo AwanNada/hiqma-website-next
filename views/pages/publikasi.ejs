@@ -47,7 +47,7 @@
   <!-- ==========================================
        SECTION A: PORTAL BERITA & ARTIKEL
        ========================================== -->
-  <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-8">
+  <section class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-8">
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-6 reveal-hidden">
       <!-- Category Filters -->
       <div class="flex flex-wrap gap-3">
@@ -64,8 +64,8 @@
     </div>
 
     <!-- Publications Grid -->
-    <div id="publications-grid" class="grid grid-cols-1 md:grid-cols-3 gap-8">
-      <div class="col-span-3 text-center py-12 text-gray-400">
+    <div id="publications-grid" class="grid grid-cols-1 md:grid-cols-3 gap-8 min-h-[260px] content-start">
+      <div class="col-span-full text-center py-12 text-gray-400">
         Sedang memuat publikasi terbaru...
       </div>
     </div>
@@ -85,7 +85,7 @@
 
       <!-- Gallery Grid -->
       <div id="gallery-grid" class="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div class="col-span-4 text-center py-12 text-gray-400">
+        <div class="col-span-full text-center py-12 text-gray-400">
           Sedang memuat dokumentasi...
         </div>
       </div>
@@ -180,11 +180,39 @@
       document.getElementById('lightbox-video-container').innerHTML = '';
     }
 
-    // Category filtering logic
+    // Category & Search filtering logic (synchronized)
+    let activeKategori = 'Semua';
+
+    function applyPublicationFilters() {
+      const searchInput = document.getElementById('search-input');
+      const q = (searchInput ? searchInput.value : '').toLowerCase().trim();
+      const cards = document.querySelectorAll('#publications-grid article');
+      let visibleCount = 0;
+
+      cards.forEach(card => {
+        const matchesCategory = activeKategori === 'Semua' || card.dataset.kategori === activeKategori;
+        const matchesQuery = (card.dataset.judul || '').includes(q);
+        if (matchesCategory && matchesQuery) {
+          card.classList.remove('hidden');
+          card.classList.add('reveal-visible');
+          visibleCount += 1;
+        } else {
+          card.classList.add('hidden');
+        }
+      });
+
+      const emptyState = document.getElementById('publications-empty-state');
+      if (emptyState) {
+        emptyState.classList.toggle('hidden', visibleCount > 0);
+      }
+    }
+
     function filterKategori(kategori) {
+      activeKategori = kategori;
+
       // Toggle button active styling
       document.querySelectorAll('.filter-btn').forEach(btn => {
-        if (btn.innerText === kategori) {
+        if (btn.innerText.trim() === kategori) {
           btn.classList.remove('bg-white', 'text-gray-600', 'border', 'border-gray-200');
           btn.classList.add('bg-hiqma-navy', 'text-white');
         } else {
@@ -193,27 +221,21 @@
         }
       });
 
-      // Show/hide grid elements
-      document.querySelectorAll('#publications-grid article').forEach(card => {
-        if (kategori === 'Semua' || card.dataset.kategori === kategori) {
-          card.classList.remove('hidden');
-        } else {
-          card.classList.add('hidden');
-        }
-      });
+      applyPublicationFilters();
     }
 
     // Live search filtering
     function cariPublikasi() {
-      const q = document.getElementById('search-input').value.toLowerCase().trim();
-      document.querySelectorAll('#publications-grid article').forEach(card => {
-        const title = card.dataset.judul;
-        if (title.includes(q)) {
-          card.classList.remove('hidden');
-        } else {
-          card.classList.add('hidden');
-        }
-      });
+      applyPublicationFilters();
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
     }
 
     // Fetch and Render Publications dynamically from backend DB
@@ -228,11 +250,11 @@
           articlesList = data.data;
           renderPublications(articlesList);
         } else {
-          grid.innerHTML = `<div class="col-span-3 text-center py-12 text-gray-400">Gagal memuat publikasi: ${data.message}</div>`;
+          grid.innerHTML = `<div class="col-span-full text-center py-12 text-gray-400">Gagal memuat publikasi: ${escapeHtml(data.message)}</div>`;
         }
       } catch (err) {
         console.error('Failed to fetch publications:', err);
-        grid.innerHTML = `<div class="col-span-3 text-center py-12 text-gray-400 font-medium">Gagal memuat publikasi. Pastikan koneksi server/database aktif.</div>`;
+        grid.innerHTML = `<div class="col-span-full text-center py-12 text-gray-400 font-medium">Gagal memuat publikasi. Pastikan koneksi server/database aktif.</div>`;
       }
     }
 
@@ -240,7 +262,7 @@
       const grid = document.getElementById('publications-grid');
       if (list.length === 0) {
         grid.innerHTML = `
-          <div class="col-span-3 text-center py-12 text-gray-400 font-medium">
+          <div class="col-span-full text-center py-12 text-gray-400 font-medium">
             Belum ada publikasi yang diterbitkan saat ini.
           </div>
         `;
@@ -253,27 +275,31 @@
           month: 'long',
           year: 'numeric'
         });
-        
+
         const thumbnail = pub.thumbnail || '/Images/Logo-Hiqma-uinjkt.png';
-        const searchTitle = pub.judul.toLowerCase();
+        const searchTitle = (pub.judul || '').toLowerCase();
         const delayClass = 'reveal-delay-' + ((index % 3) + 1);
 
+        const tempDiv = document.createElement('div');
+        tempDiv.innerHTML = pub.isi || '';
+        const plainText = (tempDiv.textContent || tempDiv.innerText || '').trim();
+
         return `
-          <article class="paper-card overflow-hidden flex flex-col justify-between reveal-hidden ${delayClass}" data-kategori="${pub.kategori}" data-judul="${searchTitle}">
+          <article class="paper-card overflow-hidden flex flex-col justify-between reveal-hidden reveal-visible ${delayClass}" data-kategori="${escapeHtml(pub.kategori)}" data-judul="${escapeHtml(searchTitle)}">
             <div>
               <div class="h-48 bg-hiqma-navy/5 relative overflow-hidden flex items-center justify-center border-b border-gray-100">
                 <a href="/publikasi/detail/${pub.id_publikasi}" class="h-full w-full block">
-                  <img src="${thumbnail}" alt="${pub.judul}" class="h-full w-full object-cover hover:scale-105 transition-transform duration-350 ease-out">
+                  <img src="${escapeHtml(thumbnail)}" alt="${escapeHtml(pub.judul)}" class="h-full w-full object-cover hover:scale-105 transition-transform duration-350 ease-out">
                 </a>
               </div>
               <div class="p-6 space-y-3">
-                <span class="text-[10px] font-bold text-hiqma-gold uppercase tracking-widest">${pub.kategori}</span>
+                <span class="text-[10px] font-bold text-hiqma-gold uppercase tracking-widest">${escapeHtml(pub.kategori)}</span>
                 <h4 class="text-base font-bold text-hiqma-navy hover:text-hiqma-gold transition-colors">
-                  <a href="/publikasi/detail/${pub.id_publikasi}">${pub.judul}</a>
+                  <a href="/publikasi/detail/${pub.id_publikasi}">${escapeHtml(pub.judul)}</a>
                 </h4>
-                <div class="text-gray-500 text-xs leading-relaxed line-clamp-3">
-                  ${pub.isi}
-                </div>
+                <p class="text-gray-500 text-xs leading-relaxed line-clamp-3">
+                  ${escapeHtml(plainText)}
+                </p>
                 <div class="pt-2">
                   <a href="/publikasi/detail/${pub.id_publikasi}" class="inline-flex items-center gap-1 text-[11px] font-bold text-hiqma-gold hover:text-hiqma-navy transition-colors">
                     <span>Baca Selengkapnya</span>
@@ -290,13 +316,13 @@
             </div>
           </article>
         `;
-      }).join('');
+      }).join('') + `
+        <div id="publications-empty-state" class="col-span-full hidden text-center py-12 text-gray-400 font-medium">
+          Belum ada publikasi pada kategori atau pencarian ini.
+        </div>
+      `;
 
-      // Re-observe dynamic elements
-      if (window.revealObserver) {
-        const newReveals = grid.querySelectorAll('.reveal-hidden');
-        newReveals.forEach(el => window.revealObserver.observe(el));
-      }
+      applyPublicationFilters();
     }
 
     // Fetch and Render Gallery dynamically from backend DB
@@ -308,11 +334,11 @@
         if (res.ok && data.status === 'success') {
           renderGallery(data.data);
         } else {
-          grid.innerHTML = `<div class="col-span-4 text-center py-12 text-gray-400">Gagal memuat galeri: ${data.message}</div>`;
+          grid.innerHTML = `<div class="col-span-full text-center py-12 text-gray-400">Gagal memuat galeri: ${escapeHtml(data.message)}</div>`;
         }
       } catch (err) {
         console.error('Failed to fetch gallery:', err);
-        grid.innerHTML = `<div class="col-span-4 text-center py-12 text-gray-400 font-medium">Gagal memuat galeri.</div>`;
+        grid.innerHTML = `<div class="col-span-full text-center py-12 text-gray-400 font-medium">Gagal memuat galeri.</div>`;
       }
     }
 
@@ -320,7 +346,7 @@
       const grid = document.getElementById('gallery-grid');
       if (list.length === 0) {
         grid.innerHTML = `
-          <div class="col-span-4 text-center py-12 text-gray-400 font-medium">
+          <div class="col-span-full text-center py-12 text-gray-400 font-medium">
             Belum ada dokumentasi kegiatan saat ini.
           </div>
         `;
