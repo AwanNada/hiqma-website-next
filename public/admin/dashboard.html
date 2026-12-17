@@ -1190,8 +1190,8 @@
                 ${mediaPreview}
               </div>
             </td>
-            <td class="p-4 font-bold text-hiqma-navy text-sm max-w-xs truncate" title="${item.nama_kegiatan}">
-              ${item.nama_kegiatan}
+            <td class="p-4 font-bold text-hiqma-navy text-sm max-w-xs truncate" title="${esc(item.nama_kegiatan)}">
+              ${esc(item.nama_kegiatan)}
             </td>
             <td class="p-4">${typeBadge}</td>
             <td class="p-4 text-gray-500 max-w-xs truncate" title="${esc(item.keterangan || '-')}">${esc(item.keterangan || '-')}</td>

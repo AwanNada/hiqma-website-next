@@ -453,7 +453,7 @@
             <article class="paper-card overflow-hidden flex flex-col justify-between reveal-hidden reveal-visible">
               <div>
                 <div class="h-48 bg-gray-200 relative overflow-hidden flex items-center justify-center border-b border-gray-100">
-                  <a href="/publikasi/detail/${art.id_publikasi}" class="h-full w-full block">
+                  <a href="/publikasi/detail/${escapeHtml(art.id_publikasi)}" class="h-full w-full block">
                     ${coverImg}
                   </a>
                 </div>
