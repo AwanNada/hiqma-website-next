@@ -402,6 +402,14 @@
     })();
 
     // Fetch and Render Latest 3 Articles from Database
+    function escapeHtml(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
     async function loadLatestArticles() {
       const grid = document.getElementById('latest-articles-grid');
       try {
@@ -434,7 +442,7 @@
 
           // Determine cover image
           const thumbnail = art.thumbnail || '/Images/Logo-Hiqma-uinjkt.png';
-          const coverImg = `<img class="w-full h-full object-cover transition-transform duration-500 hover:scale-110" src="${thumbnail}" alt="${art.judul}">`;
+          const coverImg = `<img class="w-full h-full object-cover transition-transform duration-500 hover:scale-110" src="${escapeHtml(thumbnail)}" alt="${escapeHtml(art.judul)}">`;
 
           // Strip HTML tags for clean body excerpt
           const tempDiv = document.createElement('div');
@@ -445,14 +453,14 @@
             <article class="paper-card overflow-hidden flex flex-col justify-between reveal-hidden reveal-visible">
               <div>
                 <div class="h-48 bg-gray-200 relative overflow-hidden flex items-center justify-center border-b border-gray-100">
-                  <a href="/publikasi/detail/${art.id_publikasi}" class="h-full w-full block">
+                  <a href="/publikasi/detail/${escapeHtml(art.id_publikasi)}" class="h-full w-full block">
                     ${coverImg}
                   </a>
                 </div>
                 <div class="p-6 space-y-3">
-                  <span class="text-[10px] font-bold text-hiqma-gold uppercase tracking-widest">${art.kategori || 'Berita'}</span>
+                  <span class="text-[10px] font-bold text-hiqma-gold uppercase tracking-widest">${escapeHtml(art.kategori || 'Berita')}</span>
                   <h4 class="text-base font-bold text-hiqma-navy hover:text-hiqma-gold transition-colors">
-                    <a href="/publikasi/detail/${art.id_publikasi}">${art.judul}</a>
+                    <a href="/publikasi/detail/${escapeHtml(art.id_publikasi)}">${escapeHtml(art.judul)}</a>
                   </h4>
                   <p class="text-gray-500 text-xs leading-relaxed line-clamp-3">
                     ${plainText}

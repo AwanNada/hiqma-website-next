@@ -1,7 +1,7 @@
 const db = require('../config/db');
 
 const { uploadPublicImage, deletePublicImage } = require('../utils/blobStorage');
-
+const { validatePublikasiInput, validateImageBuffer } = require('../utils/securityUtils');
 
 
 
@@ -74,14 +74,20 @@ exports.getAll = async (req, res, next) => {
 };
 
 exports.create = async (req, res, next) => {
-  const { judul, isi, kategori, status } = req.body;
-
-  if (!judul || !isi || !kategori) {
-    return res.status(400).json({
-      status: 'error',
-      message: 'Judul, isi, dan kategori wajib diisi'
-    });
-  }
+  const validation = validatePublikasiInput(req.body);
+if (!validation.ok) {
+  return res.status(400).json({
+    status: 'error',
+    message: validation.message
+  });
+}
+if (req.file && !validateImageBuffer(req.file.buffer)) {
+  return res.status(400).json({
+    status: 'error',
+    message: 'File thumbnail bukan gambar asli yang valid.'
+  });
+}
+const { judul, isi, kategori, status } = validation.data;
 
   let connection;
   let thumbnail = null;
@@ -124,14 +130,20 @@ exports.create = async (req, res, next) => {
 
 exports.update = async (req, res, next) => {
   const { id } = req.params;
-  const { judul, isi, kategori, status } = req.body;
-
-  if (!judul || !isi || !kategori) {
-    return res.status(400).json({
-      status: 'error',
-      message: 'Judul, isi, dan kategori wajib diisi'
-    });
-  }
+  const validation = validatePublikasiInput(req.body);
+if (!validation.ok) {
+  return res.status(400).json({
+    status: 'error',
+    message: validation.message
+  });
+}
+if (req.file && !validateImageBuffer(req.file.buffer)) {
+  return res.status(400).json({
+    status: 'error',
+    message: 'File thumbnail bukan gambar asli yang valid.'
+  });
+}
+const { judul, isi, kategori, status } = validation.data;
 
   let connection;
   let newThumbnail = null;

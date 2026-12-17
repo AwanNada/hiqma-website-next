@@ -223,7 +223,11 @@
           // Cover Image
           const imgContainer = document.getElementById('article-img-container');
           const img = document.getElementById('article-img');
-          if (pub.thumbnail) {
+          const isSafeUrl = (u) =>
+            typeof u === 'string' &&
+            (u.startsWith('/') || u.startsWith('https://') || u.startsWith('http://'));
+
+          if (pub.thumbnail && isSafeUrl(pub.thumbnail)) {
             img.src = pub.thumbnail;
             img.alt = pub.judul;
             imgContainer.classList.remove('hidden');
@@ -231,8 +235,19 @@
             imgContainer.classList.add('hidden');
           }
 
-          // Content HTML
-          document.getElementById('article-content').innerHTML = pub.isi;
+          // Content HTML (pertahanan lapis kedua di client)
+          const parsedDoc = new DOMParser().parseFromString(pub.isi || '', 'text/html');
+          parsedDoc.body.querySelectorAll('script, iframe, object, embed, style').forEach((el) => el.remove());
+          parsedDoc.body.querySelectorAll('*').forEach((el) => {
+            for (const attr of Array.from(el.attributes)) {
+              const name = attr.name.toLowerCase();
+              const val = String(attr.value).trim().toLowerCase();
+              if (name.startsWith('on') || val.startsWith('javascript:')) {
+                el.removeAttribute(attr.name);
+              }
+            }
+          });
+          document.getElementById('article-content').innerHTML = parsedDoc.body.innerHTML;
         } else {
           showError('Berita Tidak Ditemukan', data.message || 'Artikel ini mungkin belum diterbitkan atau telah dihapus.');
         }

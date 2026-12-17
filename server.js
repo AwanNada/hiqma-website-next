@@ -10,6 +10,9 @@ const authRoutes = require('./routes/authRoutes');
 const publikasiRoutes = require('./routes/publikasiRoutes');
 const galeriRoutes = require('./routes/galeriRoutes');
 const bookingRoutes = require('./routes/bookingRoutes');
+const adminUserRoutes = require('./routes/adminUserRoutes');
+const anggotaRoutes = require('./routes/anggotaRoutes');
+const absensiRoutes = require('./routes/absensiRoutes');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -17,10 +20,22 @@ const PORT = process.env.PORT || 5000;
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
 
+app.disable('x-powered-by');
+app.set('trust proxy', 1);
+
+// Security HTTP Headers
+app.use((req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+  next();
+});
+
 // Global Middlewares
 app.use(cors());
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
+app.use(express.json({ limit: '1mb' }));
+app.use(express.urlencoded({ extended: true, limit: '1mb' }));
 
 // Friendly URL Routing for Frontend Views
 app.get(['/', '/index.html'], (req, res) => res.render('pages/index'));
@@ -59,6 +74,9 @@ app.use('/api/auth', authRoutes);
 app.use('/api/publikasi', publikasiRoutes);
 app.use('/api/galeri', galeriRoutes);
 app.use('/api/booking', bookingRoutes);
+app.use('/api/admin-users', adminUserRoutes);
+app.use('/api/anggota', anggotaRoutes);
+app.use('/api/absensi', absensiRoutes);
 
 // Base API Route
 app.get('/api', (req, res) => {
@@ -71,10 +89,17 @@ app.get('/api', (req, res) => {
 
 // Centralized error handler middleware
 app.use((err, req, res, next) => {
-  console.error(err.stack);
-  res.status(err.status || 500).json({
+  console.error(err.stack || err.message);
+  const status = err.status || 500;
+  const isProd = process.env.NODE_ENV === 'production' || Boolean(process.env.VERCEL);
+  const message =
+    status >= 500 && isProd
+      ? 'Terjadi kesalahan pada server.'
+      : err.message || 'Something went wrong on the server!';
+
+  res.status(status).json({
     status: 'error',
-    message: err.message || 'Something went wrong on the server!'
+    message
   });
 });
 

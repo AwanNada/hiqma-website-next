@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const multer = require('multer');
 const authMiddleware = require('../middleware/authMiddleware');
+const { requireRole } = require('../middleware/roleMiddleware');
 const galeriController = require('../controllers/galeriController');
 
 const fileFilter = (req, file, cb) => {
@@ -25,7 +26,7 @@ const upload = multer({
 });
 
 router.get('/', galeriController.getGaleri);
-router.post('/admin', authMiddleware, upload.single('file'), galeriController.createGaleri);
-router.delete('/admin/:id', authMiddleware, galeriController.deleteGaleri);
+router.post('/admin', authMiddleware, requireRole('super_admin', 'humas'), upload.single('file'), galeriController.createGaleri);
+router.delete('/admin/:id', authMiddleware, requireRole('super_admin', 'humas'), galeriController.deleteGaleri);
 
 module.exports = router;
