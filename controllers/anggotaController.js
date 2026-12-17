@@ -79,7 +79,7 @@ exports.listAnggota = async (req, res, next) => {
        LEFT JOIN Tabel_Anggota_Divisi ad ON ad.id_anggota = a.id_anggota
        LEFT JOIN Tabel_Divisi d ON d.id_divisi = ad.id_divisi AND d.aktif = TRUE
        ${whereClause}
-       GROUP BY a.id_anggota
+       GROUP BY a.id_anggota, a.nama, a.nim, a.jurusan, a.angkatan, a.no_telepon, a.status, a.tingkat_pq
        ORDER BY a.angkatan DESC, a.nama ASC
        LIMIT ? OFFSET ?`,
       [...params, limit, offset]
