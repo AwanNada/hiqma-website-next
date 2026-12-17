@@ -136,6 +136,19 @@
     });
 
     // Lightbox modal logic
+    let galleryItemsList = [];
+
+function isSafeMediaUrl(url) {
+  if (typeof url !== 'string') return false;
+  const trimmed = url.trim();
+  return trimmed.startsWith('/') || trimmed.startsWith('https://') || trimmed.startsWith('http://');
+}
+
+function openLightboxByIndex(index) {
+  const item = galleryItemsList[index];
+  if (!item) return;
+  openLightbox(item.nama_kegiatan, item.keterangan || '', item.file_url, item.tipe);
+}
     function openLightbox(title, desc, url, tipe) {
       document.getElementById('lightbox-title').innerText = title;
       document.getElementById('lightbox-desc').innerText = desc;
@@ -149,23 +162,33 @@
       videoContainer.innerHTML = '';
       placeholder.classList.add('hidden');
       
-      if (tipe === 'Foto') {
+        if (tipe === 'Foto' && isSafeMediaUrl(url)) {
         imgEl.src = url;
         imgEl.classList.remove('hidden');
-      } else if (tipe === 'Video') {
+      } else if (tipe === 'Video' && isSafeMediaUrl(url)) {
         let embedUrl = url;
         if (url.includes('youtube.com/watch?v=')) {
           const videoId = url.split('v=')[1]?.split('&')[0];
-          embedUrl = `https://www.youtube.com/embed/${videoId}`;
+          embedUrl = `https://www.youtube.com/embed/${encodeURIComponent(videoId)}`;
         } else if (url.includes('youtu.be/')) {
           const videoId = url.split('youtu.be/')[1]?.split('?')[0];
-          embedUrl = `https://www.youtube.com/embed/${videoId}`;
+          embedUrl = `https://www.youtube.com/embed/${encodeURIComponent(videoId)}`;
         }
-        
-        if (embedUrl.includes('youtube.com/embed/') || embedUrl.includes('youtube-nocookie.com/embed/')) {
-          videoContainer.innerHTML = `<iframe class="w-full h-full" src="${embedUrl}" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>`;
+
+        if (embedUrl.startsWith('https://www.youtube.com/embed/') || embedUrl.startsWith('https://www.youtube-nocookie.com/embed/')) {
+          const iframe = document.createElement('iframe');
+          iframe.className = 'w-full h-full';
+          iframe.src = embedUrl;
+          iframe.title = 'YouTube video player';
+          iframe.setAttribute('frameborder', '0');
+          iframe.setAttribute('allowfullscreen', '');
+          videoContainer.appendChild(iframe);
         } else {
-          videoContainer.innerHTML = `<video class="w-full h-full object-cover" src="${url}" controls></video>`;
+          const video = document.createElement('video');
+          video.className = 'w-full h-full object-cover';
+          video.src = url;
+          video.controls = true;
+          videoContainer.appendChild(video);
         }
         videoContainer.classList.remove('hidden');
       } else {
@@ -343,6 +366,7 @@
     }
 
     function renderGallery(list) {
+      galleryItemsList = list;
       const grid = document.getElementById('gallery-grid');
       if (list.length === 0) {
         grid.innerHTML = `
@@ -374,9 +398,9 @@
 
         return `
           <div class="relative group cursor-pointer overflow-hidden rounded-2xl shadow-sm border border-gray-100 aspect-square bg-islamic-dark flex items-center justify-center reveal-hidden ${delayClass}" 
-               onclick="openLightbox('${item.nama_kegiatan.replace(/'/g, "\\'")}', '${(item.keterangan || '').replace(/'/g, "\\'")}', '${item.file_url}', '${item.tipe}')">
+               onclick="openLightboxByIndex(${index})">
             ${displayUrl ? `
-              <img src="${displayUrl}" alt="${item.nama_kegiatan}" class="absolute inset-0 h-full w-full object-cover group-hover:scale-105 transition-transform duration-500">
+              <img src="${escapeHtml(displayUrl)}" alt="${escapeHtml(item.nama_kegiatan)}" class="absolute inset-0 h-full w-full object-cover group-hover:scale-105 transition-transform duration-500">
             ` : `
               <svg class="h-12 w-12 text-hiqma-gold opacity-50" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
             `}
@@ -388,7 +412,7 @@
             ` : ''}
 
             <div class="absolute inset-0 bg-hiqma-navy/60 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col justify-end p-4 z-20">
-              <span class="text-white font-bold text-xs line-clamp-2">${item.nama_kegiatan}</span>
+              <span class="text-white font-bold text-xs line-clamp-2">${escapeHtml(item.nama_kegiatan)}</span>
               <span class="text-hiqma-gold text-[10px] mt-0.5">Lihat ${isVideo ? 'Video' : 'Foto'} &rarr;</span>
             </div>
           </div>

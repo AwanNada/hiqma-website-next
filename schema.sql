@@ -3,43 +3,48 @@
 
 
 -- ==========================================
--- 1. TABEL ADMIN
--- ==========================================
-CREATE TABLE IF NOT EXISTS Tabel_Admin (
-    id_admin INT AUTO_INCREMENT PRIMARY KEY,
-    nama VARCHAR(150) NOT NULL,
-    email VARCHAR(100) UNIQUE NOT NULL,
-    password VARCHAR(255) NOT NULL,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
--- ==========================================
--- 2. TABEL ANGGOTA
--- ==========================================
-CREATE TABLE IF NOT EXISTS Tabel_Anggota (
-    id_anggota INT AUTO_INCREMENT PRIMARY KEY,
-    nama VARCHAR(150) NOT NULL,
-    nim VARCHAR(20) UNIQUE NOT NULL,
-    email VARCHAR(100) UNIQUE NOT NULL,
-    password VARCHAR(255) NOT NULL, -- password terenkripsi (bcrypt/argon2)
-    jurusan VARCHAR(100) NOT NULL,
-    angkatan INT NOT NULL,
-    no_telepon VARCHAR(20) NULL,
-    foto VARCHAR(255) NULL DEFAULT 'default_profile.jpg',
-    status ENUM('Aktif', 'Alumni', 'Nonaktif') DEFAULT 'Aktif',
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
--- ==========================================
--- 3. TABEL DIVISI
+-- 1. TABEL DIVISI (8 Divisi Resmi HIQMA)
 -- ==========================================
 CREATE TABLE IF NOT EXISTS Tabel_Divisi (
     id_divisi INT AUTO_INCREMENT PRIMARY KEY,
     nama_divisi VARCHAR(100) UNIQUE NOT NULL,
     deskripsi TEXT NULL,
     foto VARCHAR(255) NULL,
+    aktif BOOLEAN NOT NULL DEFAULT TRUE,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ==========================================
+-- 2. TABEL ADMIN (5 Role Pengurus)
+-- ==========================================
+CREATE TABLE IF NOT EXISTS Tabel_Admin (
+    id_admin INT AUTO_INCREMENT PRIMARY KEY,
+    nama VARCHAR(150) NOT NULL,
+    email VARCHAR(100) UNIQUE NOT NULL,
+    password VARCHAR(255) NOT NULL,
+    role ENUM('super_admin', 'humas', 'dpk', 'pmb', 'divisi') NOT NULL DEFAULT 'super_admin',
+    id_divisi INT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    CONSTRAINT fk_admin_divisi FOREIGN KEY (id_divisi) REFERENCES Tabel_Divisi(id_divisi) ON DELETE SET NULL ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ==========================================
+-- 3. TABEL ANGGOTA
+-- ==========================================
+CREATE TABLE IF NOT EXISTS Tabel_Anggota (
+    id_anggota INT AUTO_INCREMENT PRIMARY KEY,
+    nama VARCHAR(150) NOT NULL,
+    nim VARCHAR(20) UNIQUE NOT NULL,
+    email VARCHAR(100) UNIQUE NULL,
+    password VARCHAR(255) NULL,
+    jurusan VARCHAR(100) NULL,
+    angkatan INT NOT NULL,
+    no_telepon VARCHAR(20) NULL,
+    foto VARCHAR(255) NULL DEFAULT 'default_profile.jpg',
+    status ENUM('Cata', 'Aktif', 'Alumni', 'Nonaktif') DEFAULT 'Aktif',
+    tingkat_pq TINYINT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -129,21 +134,58 @@ CREATE TABLE IF NOT EXISTS Tabel_Galeri (
 
 
 -- ==========================================
+-- 10. TABEL PERTEMUAN PENDIDIKAN (PD & PQ)
+-- ==========================================
+CREATE TABLE IF NOT EXISTS Tabel_Pertemuan (
+    id_pertemuan INT AUTO_INCREMENT PRIMARY KEY,
+    jenis ENUM('PD', 'PQ') NOT NULL,
+    id_divisi INT NULL,
+    tingkat_pq TINYINT NULL,
+    tanggal DATE NOT NULL,
+    materi VARCHAR(255) NULL,
+    pengajar VARCHAR(150) NULL,
+    catatan TEXT NULL,
+    created_by INT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    INDEX idx_pertemuan_filter (jenis, id_divisi, tingkat_pq, tanggal),
+    FOREIGN KEY (id_divisi) REFERENCES Tabel_Divisi(id_divisi) ON DELETE RESTRICT ON UPDATE CASCADE,
+    FOREIGN KEY (created_by) REFERENCES Tabel_Admin(id_admin) ON DELETE SET NULL ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ==========================================
+-- 11. TABEL ABSENSI
+-- ==========================================
+CREATE TABLE IF NOT EXISTS Tabel_Absensi (
+    id_absensi INT AUTO_INCREMENT PRIMARY KEY,
+    id_pertemuan INT NOT NULL,
+    id_anggota INT NOT NULL,
+    status ENUM('Hadir', 'Izin', 'Sakit', 'Alpha') NOT NULL DEFAULT 'Alpha',
+    keterangan VARCHAR(255) NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    UNIQUE KEY uq_pertemuan_anggota (id_pertemuan, id_anggota),
+    INDEX idx_absensi_anggota (id_anggota),
+    FOREIGN KEY (id_pertemuan) REFERENCES Tabel_Pertemuan(id_pertemuan) ON DELETE CASCADE ON UPDATE CASCADE,
+    FOREIGN KEY (id_anggota) REFERENCES Tabel_Anggota(id_anggota) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+
+-- ==========================================
 -- QUERY INSERT DATA AWAL (SEEDS)
 -- ==========================================
 
--- Data Awal Tabel_Divisi
-INSERT INTO Tabel_Divisi (nama_divisi, deskripsi, foto) VALUES
-('Tilawah', 'Divisi seni melantunkan ayat suci Al-Qur''an dengan keindahan lagu (nagham) dan tajwid yang benar.', 'divisi_tilawah.jpg'),
-('Shalawat', 'Divisi seni tarik suara islami yang fokus pada pujian-pujian kepada Nabi Muhammad SAW.', 'divisi_shalawat.jpg'),
-('Syarhil Qur''an', 'Divisi penyampaian pesan-pesan Al-Qur''an melalui kolaborasi pidato, tilawah, dan puitisasi terjemah.', 'divisi_syarhil.jpg'),
-('Hadrah', 'Divisi seni rebana klasik dengan lantunan syair-syair pujian islami berirama dinamis.', 'divisi_hadrah.jpg'),
-('Marawis', 'Divisi seni musik perkusi islami yang khas dengan tempo cepat dan enerjik.', 'divisi_marawis.jpg'),
-('Qasidah', 'Divisi seni musik vokal dan instrumental khas Timur Tengah dengan pesan-pesan dakwah.', 'divisi_qasidah.jpg'),
-('Tahfiz', 'Divisi bimbingan hafalan Al-Qur''an dan pendalaman makna ayat-ayat suci.', 'divisi_tahfiz.jpg'),
-('Kaligrafi', 'Divisi seni menulis indah ayat-ayat Al-Qur''an dengan berbagai kaidah khat arab.', 'divisi_kaligrafi.jpg'),
-('MC', 'Divisi public speaking yang fokus pada pelatihan pemandu acara formal maupun non-formal.', 'divisi_mc.jpg')
-ON DUPLICATE KEY UPDATE deskripsi = VALUES(deskripsi);
+-- Data Awal Tabel_Divisi (8 Divisi Resmi HIQMA)
+INSERT INTO Tabel_Divisi (nama_divisi, deskripsi, foto, aktif) VALUES
+('Tilawah', 'Divisi seni melantunkan ayat suci Al-Qur''an dengan keindahan lagu (nagham) dan tajwid yang benar.', 'divisi_tilawah.jpg', TRUE),
+('Tahfidz', 'Divisi bimbingan hafalan Al-Qur''an dan pendalaman makna ayat-ayat suci.', 'divisi_tahfiz.jpg', TRUE),
+('Syarhil Qur''an', 'Divisi penyampaian pesan-pesan Al-Qur''an melalui kolaborasi pidato, tilawah, puitisasi terjemah, serta pembinaan MC.', 'divisi_syarhil.jpg', TRUE),
+('Shalawat', 'Divisi seni tarik suara islami yang fokus pada pujian-pujian kepada Nabi Muhammad SAW.', 'divisi_shalawat.jpg', TRUE),
+('Hadrah', 'Divisi seni rebana klasik dengan lantunan syair-syair pujian islami berirama dinamis.', 'divisi_hadrah.jpg', TRUE),
+('Qasidah', 'Divisi seni musik vokal dan instrumental khas Timur Tengah dengan pesan-pesan dakwah.', 'divisi_qasidah.jpg', TRUE),
+('Marawis', 'Divisi seni musik perkusi islami yang khas dengan tempo cepat dan enerjik.', 'divisi_marawis.jpg', TRUE),
+('Kaligrafi', 'Divisi seni menulis indah ayat-ayat Al-Qur''an dengan berbagai kaidah khat arab.', 'divisi_kaligrafi.jpg', TRUE)
+ON DUPLICATE KEY UPDATE deskripsi = VALUES(deskripsi), aktif = TRUE;
 
 -- Data Awal Tabel_LayananTalent
 INSERT INTO Tabel_LayananTalent (nama_layanan, deskripsi, tersedia) VALUES

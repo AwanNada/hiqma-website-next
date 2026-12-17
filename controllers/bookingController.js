@@ -1,4 +1,5 @@
 const db = require('../config/db');
+const { validateBookingPayload } = require('../utils/securityUtils');
 
 // Map frontend service string values to database id_layanan (1 to 9)
 const talentMapping = {
@@ -14,25 +15,26 @@ const talentMapping = {
 };
 
 exports.createBooking = async (req, res, next) => {
-  const {
-    nama_pemohon,
-    instansi,
-    kontak,
-    email,
-    nama_acara,
-    tanggal_acara,
-    lokasi,
-    catatan,
-    layanan
-  } = req.body;
+  const validation = validateBookingPayload(req.body);
+if (!validation.ok) {
+  return res.status(400).json({
+    status: 'error',
+    message: validation.message
+  });
+}
 
-  // Basic Validation
-  if (!nama_pemohon || !kontak || !nama_acara || !tanggal_acara || !lokasi || !layanan || !Array.isArray(layanan) || layanan.length === 0) {
-    return res.status(400).json({
-      status: 'error',
-      message: 'Semua kolom wajib diisi dengan benar dan harus memilih minimal satu layanan.'
-    });
-  }
+const {
+  nama_pemohon,
+  instansi,
+  kontak,
+  email,
+  nama_acara,
+  tanggal_acara,
+  lokasi,
+  catatan,
+  layanan_lainnya,
+  layanan
+} = validation.data;
 
   let connection;
   try {
@@ -48,10 +50,9 @@ exports.createBooking = async (req, res, next) => {
 
     // 2. Format custom note with "Lainnya" text if provided
     let finalCatatan = catatan || '';
-    const otherLayananText = req.body.layanan_lainnya;
-    if (otherLayananText && otherLayananText.trim()) {
-      finalCatatan = `[Layanan Kustom / Lainnya: ${otherLayananText.trim()}]\n${finalCatatan}`;
-    }
+    if (layanan_lainnya) {
+  finalCatatan = `[Layanan Kustom / Lainnya: ${layanan_lainnya}]\n${finalCatatan}`;
+}
 
     // 3. Insert into Tabel_Booking
     const [bookingResult] = await connection.query(

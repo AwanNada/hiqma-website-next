@@ -1,6 +1,6 @@
 const db = require('../config/db');
 const { uploadPublicImage, deletePublicImage } = require('../utils/blobStorage');
-
+const { validateGaleriInput, validateImageBuffer } = require('../utils/securityUtils');
 
 
 
@@ -28,33 +28,31 @@ exports.getGaleri = async (req, res, next) => {
 
 // 3. Delete a gallery item (admin only)
 exports.createGaleri = async (req, res, next) => {
-  const { nama_kegiatan, keterangan, tgl_kegiatan, tipe } = req.body;
+  const validation = validateGaleriInput(req.body);
+if (!validation.ok) {
+  return res.status(400).json({
+    status: 'error',
+    message: validation.message
+  });
+}
 
-  if (!nama_kegiatan || !tgl_kegiatan || !tipe) {
+const { nama_kegiatan, keterangan, tgl_kegiatan, tipe } = validation.data;
+let file_url = validation.data.file_url;
+
+if (tipe === 'Foto') {
+  if (!req.file) {
     return res.status(400).json({
       status: 'error',
-      message: 'Nama kegiatan, tanggal, dan tipe wajib diisi'
+      message: 'File foto wajib diunggah untuk tipe Foto'
     });
   }
-
-  let file_url;
-
-  if (tipe === 'Foto') {
-    if (!req.file) {
-      return res.status(400).json({
-        status: 'error',
-        message: 'File foto wajib diunggah untuk tipe Foto'
-      });
-    }
-  } else {
-    file_url = req.body.file_url;
-    if (!file_url) {
-      return res.status(400).json({
-        status: 'error',
-        message: 'Tautan video wajib diisi untuk tipe Video'
-      });
-    }
+  if (!validateImageBuffer(req.file.buffer)) {
+    return res.status(400).json({
+      status: 'error',
+      message: 'File yang diunggah bukan gambar asli yang valid.'
+    });
   }
+}
 
   let connection;
   let uploadedBlob = null;

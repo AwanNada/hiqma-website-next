@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const multer = require('multer');
 const authMiddleware = require('../middleware/authMiddleware');
+const { requireRole } = require('../middleware/roleMiddleware');
 const publikasiController = require('../controllers/publikasiController');
 
 const fileFilter = (req, file, cb) => {
@@ -26,10 +27,10 @@ const upload = multer({
 
 router.get('/', publikasiController.getPublished);
 
-router.get('/admin', authMiddleware, publikasiController.getAll);
-router.post('/admin', authMiddleware, upload.single('thumbnail'), publikasiController.create);
-router.put('/admin/:id', authMiddleware, upload.single('thumbnail'), publikasiController.update);
-router.delete('/admin/:id', authMiddleware, publikasiController.delete);
+router.get('/admin', authMiddleware, requireRole('super_admin', 'humas'), publikasiController.getAll);
+router.post('/admin', authMiddleware, requireRole('super_admin', 'humas'), upload.single('thumbnail'), publikasiController.create);
+router.put('/admin/:id', authMiddleware, requireRole('super_admin', 'humas'), upload.single('thumbnail'), publikasiController.update);
+router.delete('/admin/:id', authMiddleware, requireRole('super_admin', 'humas'), publikasiController.delete);
 
 router.get('/:id', publikasiController.getById);
 

@@ -24,7 +24,8 @@
     "express": "^4.22.2",
     "jsonwebtoken": "^9.0.3",
     "multer": "^2.2.0",
-    "mysql2": "^3.22.5"
+    "mysql2": "^3.22.5",
+    "sanitize-html": "^2.19.0"
   },
   "devDependencies": {
     "nodemon": "^3.1.0"
