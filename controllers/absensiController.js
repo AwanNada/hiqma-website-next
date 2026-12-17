@@ -78,7 +78,8 @@ exports.listPertemuan = async (req, res, next) => {
        LEFT JOIN Tabel_Admin adm ON adm.id_admin = p.created_by
        LEFT JOIN Tabel_Absensi ab ON ab.id_pertemuan = p.id_pertemuan
        ${whereClause}
-       GROUP BY p.id_pertemuan
+       GROUP BY p.id_pertemuan, p.jenis, p.id_divisi, d.nama_divisi, p.tingkat_pq,
+                p.tanggal, p.materi, p.pengajar, p.catatan, p.created_by, adm.nama
        ORDER BY p.tanggal DESC, p.id_pertemuan DESC
        LIMIT 100`,
       params
@@ -441,7 +442,7 @@ async function computeRekapData(req) {
          WHERE ${pWhere}
        ) ab ON ab.id_anggota = a.id_anggota
        WHERE (${rosterCondition}) OR ab.id_anggota IS NOT NULL
-       GROUP BY a.id_anggota
+       GROUP BY a.id_anggota, a.nama, a.nim, a.angkatan, a.status
        ORDER BY hadir DESC, a.nama ASC`,
       [...pParams, ...rosterParams]
     );
