@@ -13,6 +13,7 @@ const bookingRoutes = require('./routes/bookingRoutes');
 const adminUserRoutes = require('./routes/adminUserRoutes');
 const anggotaRoutes = require('./routes/anggotaRoutes');
 const absensiRoutes = require('./routes/absensiRoutes');
+const prestasiRoutes = require('./routes/prestasiRoutes');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -77,6 +78,7 @@ app.use('/api/booking', bookingRoutes);
 app.use('/api/admin-users', adminUserRoutes);
 app.use('/api/anggota', anggotaRoutes);
 app.use('/api/absensi', absensiRoutes);
+app.use('/api/prestasi', prestasiRoutes)
 
 // Base API Route
 app.get('/api', (req, res) => {

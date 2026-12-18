@@ -37,8 +37,10 @@ CREATE TABLE IF NOT EXISTS Tabel_Anggota (
     id_anggota INT AUTO_INCREMENT PRIMARY KEY,
     nama VARCHAR(150) NOT NULL,
     nim VARCHAR(20) UNIQUE NOT NULL,
+    no_trik VARCHAR(30) UNIQUE NULL,
     email VARCHAR(100) UNIQUE NULL,
     password VARCHAR(255) NULL,
+    fakultas VARCHAR(100) NULL,
     jurusan VARCHAR(100) NULL,
     angkatan INT NOT NULL,
     no_telepon VARCHAR(20) NULL,
@@ -170,6 +172,41 @@ CREATE TABLE IF NOT EXISTS Tabel_Absensi (
     FOREIGN KEY (id_anggota) REFERENCES Tabel_Anggota(id_anggota) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- ==========================================
+-- 12. TABEL PRESTASI
+-- ==========================================
+CREATE TABLE IF NOT EXISTS Tabel_Prestasi (
+    id_prestasi INT AUTO_INCREMENT PRIMARY KEY,
+    juara VARCHAR(100) NOT NULL,
+    kategori VARCHAR(150) NOT NULL,
+    event VARCHAR(255) NOT NULL,
+    tahun INT NOT NULL,
+    tingkat ENUM('Internasional', 'Nasional', 'Jawa-Madura', 'Jabodetabek', 'Provinsi', 'Kota', 'Mahasiswa', 'Umum') NOT NULL,
+    nama_peraih VARCHAR(200) NULL,
+    foto_url VARCHAR(500) NULL,
+    is_featured BOOLEAN NOT NULL DEFAULT FALSE,
+    created_by INT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    INDEX idx_prestasi_tahun_tingkat (tahun, tingkat),
+    INDEX idx_prestasi_featured (is_featured, tahun),
+    CONSTRAINT fk_prestasi_admin FOREIGN KEY (created_by) REFERENCES Tabel_Admin(id_admin) ON DELETE SET NULL ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ==========================================
+-- 13. TABEL PENGATURAN
+-- ==========================================
+CREATE TABLE IF NOT EXISTS Tabel_Pengaturan (
+    kunci VARCHAR(100) PRIMARY KEY,
+    nilai VARCHAR(255) NOT NULL,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+
+-- ==========================================
+-- QUERY INSERT DATA AWAL (SEEDS)
+-- ==========================================
+
 
 -- ==========================================
 -- QUERY INSERT DATA AWAL (SEEDS)
@@ -186,6 +223,9 @@ INSERT INTO Tabel_Divisi (nama_divisi, deskripsi, foto, aktif) VALUES
 ('Marawis', 'Divisi seni musik perkusi islami yang khas dengan tempo cepat dan enerjik.', 'divisi_marawis.jpg', TRUE),
 ('Kaligrafi', 'Divisi seni menulis indah ayat-ayat Al-Qur''an dengan berbagai kaidah khat arab.', 'divisi_kaligrafi.jpg', TRUE)
 ON DUPLICATE KEY UPDATE deskripsi = VALUES(deskripsi), aktif = TRUE;
+
+-- Pengaturan Default Website
+INSERT IGNORE INTO Tabel_Pengaturan (kunci, nilai) VALUES ('beranda_prestasi_mode', 'unggulan');
 
 -- Data Awal Tabel_LayananTalent
 INSERT INTO Tabel_LayananTalent (nama_layanan, deskripsi, tersedia) VALUES

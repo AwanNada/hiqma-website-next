@@ -1,7 +1,8 @@
 (function () {
   let initialized = false;
   let anggotaList = [];
-  let pendingCsvText = '';
+  let pendingFile = null;
+  let selectedSheetName = '';
 
   function canEditAnggota() {
     const role = window.AdminApp.state.user?.role;
@@ -85,13 +86,14 @@
       return;
     }
 
+    const esc = window.AdminApp.escapeHtml;
     const editable = canEditAnggota();
     tbody.innerHTML = anggotaList
       .map((a) => {
         const divBadges =
           a.divisi_names.length > 0
             ? a.divisi_names
-                .map((n) => `<span class="inline-block px-2 py-0.5 rounded-md bg-hiqma-navy/5 text-hiqma-navy font-semibold text-[10px] mr-1 mb-1">${window.AdminApp.escapeHtml(n)}</span>`)
+                .map((n) => `<span class="inline-block px-2 py-0.5 rounded-md bg-hiqma-navy/5 text-hiqma-navy font-semibold text-[10px] mr-1 mb-1">${esc(n)}</span>`)
                 .join('')
             : '<span class="text-gray-400 text-[10px]">-</span>';
 
@@ -103,12 +105,18 @@
           ? `<button type="button" onclick="window.AdminAnggota.openEdit(${a.id_anggota})" class="px-2.5 py-1 rounded-lg bg-gray-100 hover:bg-hiqma-navy hover:text-white text-gray-700 text-[11px] font-semibold transition-colors">Edit</button>`
           : '<span class="text-[10px] text-gray-400">Lihat saja</span>';
 
+        const prodiLine = [a.fakultas, a.jurusan].filter(Boolean).join(' • ') || '-';
+
         return `
           <tr class="hover:bg-gray-50 border-b border-gray-50">
-            <td class="p-3.5 font-mono text-[11px] text-gray-500">${window.AdminApp.escapeHtml(a.nim)}</td>
+            <td class="p-3.5 font-mono text-[11px] text-gray-600">
+              <div>${esc(a.nim)}</div>
+              ${a.no_trik ? `<div class="text-[10px] text-hiqma-navy font-semibold">${esc(a.no_trik)}</div>` : ''}
+            </td>
             <td class="p-3.5">
-              <div class="font-bold text-hiqma-navy text-xs">${window.AdminApp.escapeHtml(a.nama)}</div>
-              <div class="text-[10px] text-gray-400">${window.AdminApp.escapeHtml(a.jurusan || '-')}</div>
+              <div class="font-bold text-hiqma-navy text-xs">${esc(a.nama)}</div>
+              <div class="text-[10px] text-gray-400">${esc(prodiLine)}</div>
+              ${a.no_telepon ? `<div class="text-[10px] text-gray-400 font-mono">WA: ${esc(a.no_telepon)}</div>` : ''}
             </td>
             <td class="p-3.5 text-xs text-gray-600">${a.angkatan}</td>
             <td class="p-3.5">${divBadges}</td>
@@ -132,6 +140,9 @@
     if (anggota) {
       document.getElementById('anggota-nama').value = anggota.nama || '';
       document.getElementById('anggota-nim').value = anggota.nim || '';
+      document.getElementById('anggota-no-trik').value = anggota.no_trik || '';
+      document.getElementById('anggota-no-wa').value = anggota.no_telepon || '';
+      document.getElementById('anggota-fakultas').value = anggota.fakultas || '';
       document.getElementById('anggota-jurusan').value = anggota.jurusan || '';
       document.getElementById('anggota-angkatan').value = anggota.angkatan || '';
       document.getElementById('anggota-status').value = anggota.status || 'Aktif';
@@ -165,6 +176,9 @@
     const payload = {
       nama: document.getElementById('anggota-nama').value.trim(),
       nim: document.getElementById('anggota-nim').value.trim(),
+      no_trik: document.getElementById('anggota-no-trik').value.trim() || null,
+      no_telepon: document.getElementById('anggota-no-wa').value.trim() || null,
+      fakultas: document.getElementById('anggota-fakultas').value.trim() || null,
       jurusan: document.getElementById('anggota-jurusan').value.trim() || null,
       angkatan: Number(document.getElementById('anggota-angkatan').value),
       status: document.getElementById('anggota-status').value,
@@ -188,18 +202,23 @@
 
   function downloadTemplate() {
     const sample =
-      '\uFEFFnama,nim,jurusan,angkatan,status,tingkat_pq,divisi\r\n' +
-      'Ahmad Fauzi,11240910000001,Teknik Informatika,2024,Aktif,2,Tilawah;Syarhil Qur\'an\r\n' +
-      'Siti Rahmah,11250910000002,Pendidikan Agama Islam,2025,Cata,1,Shalawat\r\n';
+      '\uFEFFnama,no_trik,nim,fakultas,program_studi,no_wa,angkatan,status,tingkat_pq,divisi\r\n' +
+      'Ahmad Fauzi,HQ.26.39.001,1261320001,Sains dan Teknologi,Teknik Informatika,081234567890,2026,Aktif,2,Tilawah;Syarhil Qur\'an\r\n' +
+      'Siti Rahmah,HQ.26.39.002,1261320002,Ilmu Tarbiyah dan Keguruan,Pendidikan Agama Islam,081234567891,2026,Cata,1,Shalawat\r\n';
     window.AdminApp.downloadTextFile('template-anggota-hiqma.csv', sample);
   }
 
   function openCsvModal() {
-    pendingCsvText = '';
+    pendingFile = null;
+    selectedSheetName = '';
     const input = document.getElementById('csv-file-input');
     if (input) input.value = '';
+    const sheetWrap = document.getElementById('csv-sheet-wrap');
+    if (sheetWrap) sheetWrap.classList.add('hidden');
     const previewBox = document.getElementById('csv-preview-box');
-    if (previewBox) previewBox.innerHTML = '<p class="text-xs text-gray-400">Pilih file .csv untuk melihat hasil validasi sebelum disimpan.</p>';
+    if (previewBox) {
+      previewBox.innerHTML = '<p class="text-xs text-gray-400">Pilih file <strong>.xlsx</strong> atau <strong>.csv</strong> untuk melihat pratinjau & validasi sebelum disimpan.</p>';
+    }
     const commitBtn = document.getElementById('csv-commit-btn');
     if (commitBtn) commitBtn.disabled = true;
     document.getElementById('csv-import-modal')?.classList.remove('hidden');
@@ -209,28 +228,62 @@
     document.getElementById('csv-import-modal')?.classList.add('hidden');
   }
 
-  async function handleCsvFileChange(event) {
-    const file = event.target.files?.[0];
+  function buildImportFormData(dryRun) {
+    const formData = new FormData();
+    formData.append('file', pendingFile);
+    formData.append('dryRun', String(dryRun));
+    if (selectedSheetName) {
+      formData.append('sheetName', selectedSheetName);
+    }
+    const defAngkatan = document.getElementById('csv-default-angkatan')?.value.trim();
+    const defStatus = document.getElementById('csv-default-status')?.value;
+    const defPq = document.getElementById('csv-default-pq')?.value;
+    if (defAngkatan) formData.append('defaultAngkatan', defAngkatan);
+    if (defStatus) formData.append('defaultStatus', defStatus);
+    if (defPq) formData.append('defaultTingkatPq', defPq);
+    return formData;
+  }
+
+  async function runPreviewImport() {
     const previewBox = document.getElementById('csv-preview-box');
     const commitBtn = document.getElementById('csv-commit-btn');
-    if (!file) return;
+    const sheetWrap = document.getElementById('csv-sheet-wrap');
+    const sheetSelect = document.getElementById('csv-sheet-select');
+    if (!pendingFile || !previewBox || !commitBtn) return;
 
-    const text = await file.text();
-    pendingCsvText = text;
-    previewBox.innerHTML = '<p class="text-xs text-gray-400">Memvalidasi CSV...</p>';
+    previewBox.innerHTML = '<p class="text-xs text-gray-400">Memvalidasi file...</p>';
     commitBtn.disabled = true;
 
     try {
-      const { data } = await window.AdminApp.apiFetch('/api/anggota/import-csv', {
+      const { data } = await window.AdminApp.apiFetch('/api/anggota/import-file', {
         method: 'POST',
-        body: JSON.stringify({ csvText: text, dryRun: true })
+        body: buildImportFormData(true)
       });
       const res = data.data;
+      const esc = window.AdminApp.escapeHtml;
+
+      if (res.fileType === 'xlsx' && Array.isArray(res.sheetNames) && res.sheetNames.length > 0 && sheetWrap && sheetSelect) {
+        selectedSheetName = res.selectedSheet || res.sheetNames[0];
+        sheetSelect.innerHTML = res.sheetNames
+          .map((name) => `<option value="${esc(name)}" ${name === selectedSheetName ? 'selected' : ''}>${esc(name)}</option>`)
+          .join('');
+        sheetWrap.classList.remove('hidden');
+      } else if (sheetWrap) {
+        sheetWrap.classList.add('hidden');
+      }
+
+      const ignoredHtml =
+        Array.isArray(res.ignoredColumns) && res.ignoredColumns.length > 0
+          ? `<div class="mt-2.5 p-2.5 rounded-xl bg-blue-50 border border-blue-100 text-blue-800 text-[11px]">
+              <strong>Kolom arsip diabaikan (Opsi A):</strong> ${esc(res.ignoredColumns.join(', '))}
+            </div>`
+          : '';
+
       const errHtml =
         res.errors.length > 0
           ? `<div class="mt-3 p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs space-y-1 max-h-36 overflow-y-auto">
               <div class="font-bold">${res.errors.length} baris bermasalah (akan dilewati):</div>
-              ${res.errors.map((e) => `<div>Baris ${e.line}: ${window.AdminApp.escapeHtml(e.message)}</div>`).join('')}
+              ${res.errors.map((e) => `<div>Baris ${e.line} (${esc(e.nama)}): ${esc(e.message)}</div>`).join('')}
             </div>`
           : '';
 
@@ -238,26 +291,31 @@
         .slice(0, 10)
         .map(
           (r) => `<tr class="border-t border-gray-100">
-            <td class="py-1.5 pr-2 font-mono">${window.AdminApp.escapeHtml(r.nim)}</td>
-            <td class="py-1.5 pr-2 font-semibold">${window.AdminApp.escapeHtml(r.nama)}</td>
+            <td class="py-1.5 pr-2 font-mono">
+              <div>${esc(r.nim)}</div>
+              ${r.no_trik ? `<div class="text-[10px] text-hiqma-navy">${esc(r.no_trik)}</div>` : ''}
+            </td>
+            <td class="py-1.5 pr-2 font-semibold">${esc(r.nama)}</td>
             <td class="py-1.5 pr-2">${r.angkatan}</td>
             <td class="py-1.5 pr-2">${r.tingkat_pq ? `PQ ${r.tingkat_pq}` : '-'}</td>
-            <td class="py-1.5">${window.AdminApp.escapeHtml(r.divisi_names.join(', ') || '-')}</td>
+            <td class="py-1.5">${esc(r.divisi_names.join(', ') || '-')}</td>
           </tr>`
         )
         .join('');
 
       previewBox.innerHTML = `
-        <div class="flex flex-wrap gap-3 text-xs">
+        <div class="flex flex-wrap gap-2 text-xs">
+          ${res.selectedSheet ? `<span class="px-3 py-1 rounded-lg bg-hiqma-navy/10 text-hiqma-navy font-bold">Sheet: ${esc(res.selectedSheet)}</span>` : ''}
           <span class="px-3 py-1 rounded-lg bg-green-50 text-green-700 font-bold">Valid: ${res.validCount}</span>
           <span class="px-3 py-1 rounded-lg bg-red-50 text-red-700 font-bold">Error: ${res.errorCount}</span>
           <span class="px-3 py-1 rounded-lg bg-gray-100 text-gray-600">Total baris: ${res.totalRows}</span>
         </div>
+        ${ignoredHtml}
         ${errHtml}
         ${
           res.validCount > 0
             ? `<div class="mt-3 overflow-x-auto"><table class="w-full text-[11px] text-left">
-                <thead><tr class="text-gray-400"><th>NIM</th><th>Nama</th><th>Angkatan</th><th>PQ</th><th>Divisi</th></tr></thead>
+                <thead><tr class="text-gray-400"><th>NIM / TRIK</th><th>Nama</th><th>Angkatan</th><th>PQ</th><th>Divisi</th></tr></thead>
                 <tbody>${tableRows}</tbody>
               </table></div>`
             : ''
@@ -269,16 +327,24 @@
     }
   }
 
+  async function handleCsvFileChange(event) {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    pendingFile = file;
+    selectedSheetName = '';
+    await runPreviewImport();
+  }
+
   async function commitCsvImport() {
-    if (!pendingCsvText) return;
+    if (!pendingFile) return;
     const commitBtn = document.getElementById('csv-commit-btn');
     commitBtn.disabled = true;
     commitBtn.textContent = 'Mengimpor...';
 
     try {
-      const { data } = await window.AdminApp.apiFetch('/api/anggota/import-csv', {
+      const { data } = await window.AdminApp.apiFetch('/api/anggota/import-file', {
         method: 'POST',
-        body: JSON.stringify({ csvText: pendingCsvText, dryRun: false })
+        body: buildImportFormData(false)
       });
       alert(data.message);
       closeCsvModal();
@@ -302,6 +368,15 @@
       initialized = true;
       document.getElementById('anggota-form')?.addEventListener('submit', handleFormSubmit);
       document.getElementById('csv-file-input')?.addEventListener('change', handleCsvFileChange);
+      document.getElementById('csv-sheet-select')?.addEventListener('change', (e) => {
+        selectedSheetName = e.target.value;
+        runPreviewImport();
+      });
+      ['csv-default-angkatan', 'csv-default-status', 'csv-default-pq'].forEach((id) => {
+        document.getElementById(id)?.addEventListener('change', () => {
+          if (pendingFile) runPreviewImport();
+        });
+      });
       document.getElementById('anggota-search')?.addEventListener('input', () => {
         clearTimeout(window.__anggotaSearchTimer);
         window.__anggotaSearchTimer = setTimeout(loadAnggota, 250);

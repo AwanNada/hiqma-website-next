@@ -187,7 +187,7 @@
       </div>
 
       <!-- 3 Featured Trophy Cards -->
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6" id="featured-achievements-grid">
 
         <!-- Card 1: ASEAN International -->
         <div class="paper-card overflow-hidden flex flex-col reveal-hidden reveal-delay-1">
@@ -463,7 +463,7 @@
                     <a href="/publikasi/detail/${escapeHtml(art.id_publikasi)}">${escapeHtml(art.judul)}</a>
                   </h4>
                   <p class="text-gray-500 text-xs leading-relaxed line-clamp-3">
-                    ${plainText}
+                    ${escapeHtml(plainText)}
                   </p>
                 </div>
               </div>
@@ -482,8 +482,105 @@
       }
     }
 
+    function isSafeMediaUrl(url) {
+      if (typeof url !== 'string') return false;
+      const trimmed = url.trim();
+      return trimmed.startsWith('/') || trimmed.startsWith('https://') || trimmed.startsWith('http://');
+    }
+
+    function getHomeAchievementStyle(item) {
+      if (item.tingkat === 'Internasional') {
+        return {
+          bg: 'linear-gradient(135deg,#4c1d95,#1e1b4b)',
+          icon: '🌍',
+          titleCls: 'text-yellow-300',
+          subCls: 'text-purple-200',
+          badgeCls: 'bg-purple-50 text-purple-700 border-purple-200'
+        };
+      }
+      const j = String(item.juara || '').toLowerCase();
+      if (j.includes('juara 1') || j.includes('terbaik 1')) {
+        return {
+          bg: 'linear-gradient(135deg,#fef9c3,#fde68a,#f59e0b)',
+          icon: '🥇',
+          titleCls: 'text-yellow-900',
+          subCls: 'text-yellow-800 opacity-80',
+          badgeCls: 'bg-red-50 text-red-600 border-red-100'
+        };
+      }
+      if (j.includes('juara 2') || j.includes('terbaik 2')) {
+        return {
+          bg: 'linear-gradient(135deg,#f1f5f9,#e2e8f0,#94a3b8)',
+          icon: '🥈',
+          titleCls: 'text-gray-800',
+          subCls: 'text-gray-700 opacity-80',
+          badgeCls: 'bg-blue-50 text-blue-700 border-blue-100'
+        };
+      }
+      return {
+        bg: 'linear-gradient(135deg,#fef3c7,#fcd9bd,#c2763a)',
+        icon: '🏆',
+        titleCls: 'text-amber-950',
+        subCls: 'text-amber-900 opacity-80',
+        badgeCls: 'bg-amber-50 text-amber-800 border-amber-200'
+      };
+    }
+
+    async function loadFeaturedAchievements() {
+      const grid = document.getElementById('featured-achievements-grid');
+      if (!grid) return;
+
+      try {
+        const response = await fetch('/api/prestasi/featured');
+        if (!response.ok) return;
+        const payload = await response.json();
+        if (payload.status !== 'success' || !Array.isArray(payload.data) || payload.data.length === 0) return;
+
+        grid.innerHTML = payload.data
+          .map((item) => {
+            const st = getHomeAchievementStyle(item);
+            const photoBlock = isSafeMediaUrl(item.foto_url)
+              ? `<div class="h-40 w-full overflow-hidden bg-gray-100 border-b border-gray-100">
+                  <img src="${escapeHtml(item.foto_url)}" alt="${escapeHtml(item.event)}" class="w-full h-full object-cover">
+                </div>`
+              : '';
+
+            return `
+              <div class="paper-card overflow-hidden flex flex-col reveal-hidden reveal-visible">
+                ${photoBlock}
+                <div style="background:${st.bg}" class="px-5 py-5 flex items-center gap-3">
+                  <span class="text-4xl">${st.icon}</span>
+                  <div>
+                    <div class="${st.titleCls} font-extrabold text-sm">${escapeHtml(item.juara)} — ${escapeHtml(item.tingkat)}</div>
+                    <div class="${st.subCls} text-xs font-semibold">${escapeHtml(item.kategori)}</div>
+                  </div>
+                </div>
+                <div class="p-5 flex-grow space-y-1.5">
+                  <p class="text-hiqma-navy font-bold text-sm leading-snug">${escapeHtml(item.event)}</p>
+                  ${
+                    item.nama_peraih
+                      ? `<p class="text-xs font-bold text-hiqma-gold">Peraih: ${escapeHtml(item.nama_peraih)}</p>`
+                      : '<p class="text-gray-400 text-xs">Kader terbaik HIQMA menorehkan prestasi membanggakan bagi UIN Syarif Hidayatullah Jakarta.</p>'
+                  }
+                </div>
+                <div class="px-5 pb-4 flex justify-between items-center border-t border-gray-50 pt-3">
+                  <span class="text-xs text-gray-400 font-bold">${escapeHtml(item.tahun)}</span>
+                  <span class="px-2.5 py-1 rounded-full text-[10px] font-bold border ${st.badgeCls}">${escapeHtml(item.tingkat)}</span>
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+      } catch (err) {
+        console.error('Gagal memuat highlight prestasi:', err);
+      }
+    }
+
     // Call on load
-    document.addEventListener('DOMContentLoaded', loadLatestArticles);
+    document.addEventListener('DOMContentLoaded', () => {
+      loadFeaturedAchievements();
+      loadLatestArticles();
+    });
   </script>
 </body>
 </html>
