@@ -3,6 +3,18 @@ const sanitizeHtml = require('sanitize-html');
 const ALLOWED_KATEGORI = ['Berita', 'Artikel', 'Pengumuman'];
 const ALLOWED_PUB_STATUS = ['Draft', 'Published'];
 const ALLOWED_GALERI_TIPE = ['Foto', 'Video'];
+const ALLOWED_BOOKING_STATUS = ['Menunggu', 'Diproses', 'Diterima', 'Ditolak', 'Selesai'];
+const ALLOWED_PRESTASI_TINGKAT = [
+  'Internasional',
+  'Nasional',
+  'Jawa-Madura',
+  'Jabodetabek',
+  'Provinsi',
+  'Kota',
+  'Mahasiswa',
+  'Umum'
+];
+const ALLOWED_BERANDA_PRESTASI_MODE = ['unggulan', 'terbaru'];
 
 function cleanString(value) {
   return typeof value === 'string' ? value.trim() : '';
@@ -182,11 +194,86 @@ function validateBookingPayload(body) {
   };
 }
 
+// 7. Validasi update status booking admin
+function validateBookingStatusUpdate(body) {
+  const status = cleanString(body?.status);
+  const catatan_admin = cleanString(body?.catatan_admin) || null;
+
+  if (!ALLOWED_BOOKING_STATUS.includes(status)) {
+    return {
+      ok: false,
+      message: `Status booking harus salah satu dari: ${ALLOWED_BOOKING_STATUS.join(', ')}.`
+    };
+  }
+  if (catatan_admin && catatan_admin.length > 1000) {
+    return { ok: false, message: 'Catatan admin maksimal 1000 karakter.' };
+  }
+
+  return { ok: true, data: { status, catatan_admin } };
+}
+
+// 8. Validasi payload prestasi (tambah/edit)
+function validatePrestasiInput(body) {
+  const juara = cleanString(body?.juara);
+  const kategori = cleanString(body?.kategori);
+  const event = cleanString(body?.event);
+  const tahun = Number(body?.tahun);
+  const tingkat = cleanString(body?.tingkat);
+  const nama_peraih = cleanString(body?.nama_peraih) || null;
+
+  const rawFeatured = body?.is_featured;
+  const is_featured =
+    rawFeatured === true ||
+    rawFeatured === 1 ||
+    rawFeatured === '1' ||
+    String(rawFeatured || '').toLowerCase() === 'true' ||
+    String(rawFeatured || '').toLowerCase() === 'on';
+
+  if (!juara || !kategori || !event || !tingkat) {
+    return { ok: false, message: 'Juara, kategori/cabang, nama event, dan tingkat wajib diisi.' };
+  }
+  if (juara.length > 100 || kategori.length > 150 || event.length > 255) {
+    return { ok: false, message: 'Panjang teks juara, kategori, atau event melebihi batas.' };
+  }
+  if (!Number.isInteger(tahun) || tahun < 1988 || tahun > 2100) {
+    return { ok: false, message: 'Tahun prestasi harus angka antara 1988 sampai 2100.' };
+  }
+  if (!ALLOWED_PRESTASI_TINGKAT.includes(tingkat)) {
+    return {
+      ok: false,
+      message: `Tingkat prestasi harus salah satu dari: ${ALLOWED_PRESTASI_TINGKAT.join(', ')}.`
+    };
+  }
+  if (nama_peraih && nama_peraih.length > 200) {
+    return { ok: false, message: 'Nama peraih/tim maksimal 200 karakter.' };
+  }
+
+  return {
+    ok: true,
+    data: { juara, kategori, event, tahun, tingkat, nama_peraih, is_featured }
+  };
+}
+
+// 9. Validasi mode tampilan prestasi di Beranda
+function validateBerandaPrestasiMode(value) {
+  const mode = cleanString(value).toLowerCase();
+  if (!ALLOWED_BERANDA_PRESTASI_MODE.includes(mode)) {
+    return { ok: false, message: 'Mode beranda harus "unggulan" atau "terbaru".' };
+  }
+  return { ok: true, data: { mode } };
+}
+
 module.exports = {
+  ALLOWED_BOOKING_STATUS,
+  ALLOWED_PRESTASI_TINGKAT,
+  ALLOWED_BERANDA_PRESTASI_MODE,
   sanitizeArticleHtml,
   isSafeHttpUrl,
   validateImageBuffer,
   validatePublikasiInput,
   validateGaleriInput,
-  validateBookingPayload
+  validateBookingPayload,
+  validateBookingStatusUpdate,
+  validatePrestasiInput,
+  validateBerandaPrestasiMode
 };

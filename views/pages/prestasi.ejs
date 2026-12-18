@@ -90,22 +90,23 @@
       </p>
 
       <!-- Stats Row -->
+       <!-- Stats Row -->
       <div class="flex flex-wrap justify-center gap-6 pt-4">
         <div class="flex flex-col items-center px-6 py-4 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-sm">
-          <span class="text-3xl font-extrabold text-hiqma-gold">3</span>
+          <span id="stat-internasional" class="text-3xl font-extrabold text-hiqma-gold">-</span>
           <span class="text-white/60 text-xs font-semibold mt-1 uppercase tracking-wider">Internasional</span>
         </div>
         <div class="flex flex-col items-center px-6 py-4 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-sm">
-          <span class="text-3xl font-extrabold text-hiqma-gold">100+</span>
-          <span class="text-white/60 text-xs font-semibold mt-1 uppercase tracking-wider">Nasional & Regional</span>
+          <span id="stat-nasional" class="text-3xl font-extrabold text-hiqma-gold">-</span>
+          <span class="text-white/60 text-xs font-semibold mt-1 uppercase tracking-wider">Nasional &amp; Regional</span>
         </div>
         <div class="flex flex-col items-center px-6 py-4 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-sm">
-          <span class="text-3xl font-extrabold text-hiqma-gold">10+</span>
+          <span id="stat-kategori" class="text-3xl font-extrabold text-hiqma-gold">-</span>
           <span class="text-white/60 text-xs font-semibold mt-1 uppercase tracking-wider">Kategori Lomba</span>
         </div>
         <div class="flex flex-col items-center px-6 py-4 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-sm">
-          <span class="text-3xl font-extrabold text-hiqma-gold">6</span>
-          <span class="text-white/60 text-xs font-semibold mt-1 uppercase tracking-wider">Tahun Berturut-turut</span>
+          <span id="stat-tahun" class="text-3xl font-extrabold text-hiqma-gold">-</span>
+          <span class="text-white/60 text-xs font-semibold mt-1 uppercase tracking-wider">Tahun Berprestasi</span>
         </div>
       </div>
     </div>
@@ -128,6 +129,10 @@
       <button onclick="filterAwards('Mahasiswa')" id="filter-Mahasiswa" class="filter-btn px-5 py-2 rounded-xl text-xs font-bold border border-gray-200 bg-white text-gray-600">🎓 Mahasiswa</button>
       <button onclick="filterAwards('Umum')" id="filter-Umum" class="filter-btn px-5 py-2 rounded-xl text-xs font-bold border border-gray-200 bg-white text-gray-600">👥 Umum</button>
     </div>
+     <!-- Search Bar -->
+    <div class="max-w-md mx-auto">
+      <input type="text" id="prestasi-public-search" placeholder="Cari cabang lomba, nama event, tahun, atau nama peraih..." class="w-full px-4 py-2.5 rounded-2xl border border-gray-200 bg-white text-xs text-gray-700 focus:outline-none focus:border-hiqma-navy shadow-sm">
+    </div>
 
     <!-- Result Count -->
     <div class="text-center">
@@ -141,6 +146,20 @@
 
   </main>
 
+  <!-- Lightbox Foto Prestasi -->
+  <div id="prestasi-lightbox" class="fixed inset-0 z-[70] hidden items-center justify-center p-4 bg-[#071730]/85 backdrop-blur-sm" onclick="closePrestasiLightbox()">
+    <div class="max-w-3xl w-full bg-white rounded-3xl overflow-hidden shadow-2xl" onclick="event.stopPropagation()">
+      <div class="relative bg-black flex items-center justify-center max-h-[70vh]">
+        <img id="prestasi-lightbox-img" src="" alt="Dokumentasi Prestasi" class="max-h-[70vh] w-auto object-contain">
+        <button type="button" onclick="closePrestasiLightbox()" class="absolute top-3 right-3 h-9 w-9 rounded-full bg-black/60 text-white font-bold text-lg hover:bg-black">&times;</button>
+      </div>
+      <div class="p-4 sm:p-5">
+        <p id="prestasi-lightbox-title" class="font-extrabold text-hiqma-navy text-sm"></p>
+        <p id="prestasi-lightbox-sub" class="text-xs text-gray-500 mt-1"></p>
+      </div>
+    </div>
+  </div>
+
   <!-- ==========================================
        FOOTER
        ========================================== -->
@@ -152,117 +171,28 @@
       document.getElementById('mobile-menu').classList.toggle('hidden');
     });
 
-    // ==========================================
-    // ACHIEVEMENT DATA
-    // ==========================================
-    const awards = [
-      // --- INTERNASIONAL ---
-      { juara: 'Juara 3', kategori: 'MTQ Putri', event: 'Ihtifal Malaysia', tahun: 2017, tingkat: 'Internasional' },
-      { juara: 'Juara 3', kategori: 'MTQ Putra', event: 'Ihtifal Malaysia', tahun: 2017, tingkat: 'Internasional' },
-      { juara: 'Juara 3', kategori: 'Lirik Terbaik', event: 'Ihtifal Malaysia', tahun: 2017, tingkat: 'Internasional' },
+    function escapeHtml(str) {
+      return String(str === null || str === undefined ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
 
-      // --- 2020 NASIONAL ---
-      { juara: 'Juara 3', kategori: 'Musabaqah Tilawatil Qur\'an (MTQ)', event: 'Gebyar Brawijaya Qurani Nasional VII', tahun: 2020, tingkat: 'Nasional' },
-      { juara: 'Juara 3', kategori: 'Cover Sholawat', event: 'Universitas Negeri Sebelas Maret', tahun: 2020, tingkat: 'Nasional' },
+    function isSafeMediaUrl(url) {
+      if (typeof url !== 'string') return false;
+      const trimmed = url.trim();
+      return trimmed.startsWith('/') || trimmed.startsWith('https://') || trimmed.startsWith('http://');
+    }
 
-      // --- 2021 ---
-      { juara: 'Juara 1', kategori: 'Musabaqah Tilawatil Qur\'an (MTQ)', event: 'Ramadhan Fair KPI UIN Jakarta', tahun: 2021, tingkat: 'Nasional' },
-      { juara: 'Juara 3', kategori: 'Musabaqah Tilawatil Qur\'an (MTQ)', event: 'Ramadhan Fair KPI UIN Jakarta', tahun: 2021, tingkat: 'Nasional' },
-      { juara: 'Juara 1', kategori: 'Pidato Bahasa Indonesia', event: 'Ramadhan Fair KPI UIN Jakarta', tahun: 2021, tingkat: 'Nasional' },
-      { juara: 'Juara 2', kategori: 'Solo Vocal', event: 'Ramadhan Fair KPI UIN Jakarta', tahun: 2021, tingkat: 'Nasional' },
-      { juara: 'Juara 1', kategori: 'Sari Tilawah', event: 'GESIDAR', tahun: 2021, tingkat: 'Nasional' },
-      { juara: 'Juara 1', kategori: 'Musabaqah Tilawatil Qur\'an (MTQ)', event: 'MUFI Ma\'had UIN Malang', tahun: 2021, tingkat: 'Nasional' },
-      { juara: 'Juara 2', kategori: 'MTQ Putra', event: 'IPPBMM VIII UIN Sunan Kalijaga Yogyakarta', tahun: 2021, tingkat: 'Jawa-Madura' },
-      { juara: 'Juara 3', kategori: 'MTQ Putri', event: 'IPPBMM VIII UIN Sunan Kalijaga Yogyakarta', tahun: 2021, tingkat: 'Jawa-Madura' },
-      { juara: 'Juara 2', kategori: 'Da\'iyah', event: 'IPPBMM VIII UIN Sunan Kalijaga Yogyakarta', tahun: 2021, tingkat: 'Jawa-Madura' },
-      { juara: 'Juara 3', kategori: 'Musabaqah Fahmil Qur\'an (MFQ)', event: 'IPPBMM VIII UIN Sunan Kalijaga Yogyakarta', tahun: 2021, tingkat: 'Jawa-Madura' },
-      { juara: 'Juara 3', kategori: 'Tilawah MTQ', event: 'Universitas Pamulang', tahun: 2021, tingkat: 'Nasional' },
-      { juara: 'Juara 1', kategori: 'Musabaqah Syarhil Qur\'an (MSQ)', event: 'Festival HAWASI Al-Qur\'an UII', tahun: 2021, tingkat: 'Nasional' },
-      { juara: 'Harapan 3', kategori: 'Hadrah', event: 'Festival Banjari Putra RIFARA', tahun: 2021, tingkat: 'Nasional' },
+    let awards = [];
+    let currentFilter = 'semua';
+    let currentSearch = '';
+    let renderedAwards = [];
 
-      // --- 2022 ---
-      { juara: 'Juara 1', kategori: 'MTQ Putri', event: 'MUFI UIN Maulana Malik Ibrahim Malang', tahun: 2022, tingkat: 'Nasional' },
-      { juara: 'Juara 3', kategori: 'MTQ Putra', event: 'MUFI UIN Maulana Malik Ibrahim Malang', tahun: 2022, tingkat: 'Nasional' },
-      { juara: 'Juara 3 & Favorit', kategori: 'Cover Sholawat', event: 'MUFI UIN Maulana Malik Ibrahim Malang', tahun: 2022, tingkat: 'Nasional' },
-      { juara: 'Juara 2', kategori: 'Musabaqah Syarhil Qur\'an (MSQ)', event: 'MUFI UIN Maulana Malik Ibrahim Malang', tahun: 2022, tingkat: 'Nasional' },
-      { juara: 'Harapan 1', kategori: 'Hadrah El-Hiqma', event: 'MUFI UIN Sunan Kalijaga Yogyakarta', tahun: 2022, tingkat: 'Nasional' },
-      { juara: 'Juara 2', kategori: 'Pekan Tilawatil Qur\'an ke-52', event: 'RRI Jakarta', tahun: 2022, tingkat: 'Nasional' },
-      { juara: 'Harapan 2', kategori: 'MTQ Putri', event: 'GESIDAR II', tahun: 2022, tingkat: 'Nasional' },
-      { juara: 'Juara 3', kategori: 'MSQ Putri', event: 'GESIDAR II', tahun: 2022, tingkat: 'Nasional' },
-      { juara: 'Harapan 2', kategori: 'Marawis El-Hiqma', event: 'Festival Religi DISPAREKRAF Jakarta Selatan', tahun: 2022, tingkat: 'Jabodetabek' },
-      { juara: 'Juara 2', kategori: 'MTQ Qira\'at Murattal Remaja Putra', event: 'MTQ NTB', tahun: 2022, tingkat: 'Provinsi' },
-      { juara: 'Juara 3', kategori: 'MTQ Qira\'at Murattal Remaja Putri', event: 'MTQ NTB', tahun: 2022, tingkat: 'Provinsi' },
-      { juara: 'Juara 1', kategori: 'MTQ Putra', event: 'PESONA I PTKIN UIN Sunan Gunung Djati Bandung', tahun: 2022, tingkat: 'Nasional' },
-      { juara: 'Juara 2', kategori: 'MTQ Putri', event: 'PESONA I PTKIN UIN Sunan Gunung Djati Bandung', tahun: 2022, tingkat: 'Nasional' },
-      { juara: 'Juara 1', kategori: 'STQ Cabang Tilawah Dewasa Putri', event: 'Kota Jakarta Utara', tahun: 2022, tingkat: 'Kota' },
-      { juara: 'Juara 1', kategori: 'MTQ Cabang Tilawah Remaja Putra', event: 'Kota Bontang', tahun: 2022, tingkat: 'Kota' },
-
-      // --- 2023 ---
-      { juara: 'Juara 2', kategori: 'Musabaqah Syarhil Qur\'an (MSQ)', event: 'Family Law Festival (Online)', tahun: 2023, tingkat: 'Umum' },
-      { juara: 'Best Jingle', kategori: 'Hadrah El-HIQMA', event: 'Festival Shalawat Banjari JMQ – Ma\'had PTIQ Jakarta', tahun: 2023, tingkat: 'Umum' },
-      { juara: 'Best Sari Tilawah', kategori: 'Musabaqah Syarhil Qur\'an (MSQ)', event: 'MUFI UIN Malang', tahun: 2023, tingkat: 'Nasional' },
-      { juara: 'Juara 3', kategori: 'Musabaqah Tilawatil Qur\'an (MTQ)', event: 'MUFI UIN Malang', tahun: 2023, tingkat: 'Nasional' },
-      { juara: 'Juara 2', kategori: 'MSQ Putri', event: 'GESIDAR III (Online)', tahun: 2023, tingkat: 'Nasional' },
-      { juara: 'Juara 2', kategori: 'MHQ 5 Juz', event: 'ARIF – Teater FDIKOM UIN Jakarta', tahun: 2023, tingkat: 'Mahasiswa' },
-      { juara: 'Juara 1', kategori: 'MHQ 5 Juz', event: 'ARIF – Teater FDIKOM UIN Jakarta', tahun: 2023, tingkat: 'Mahasiswa' },
-      { juara: 'Juara 1', kategori: 'Da\'i/Da\'iyah', event: 'ARIF – Teater FDIKOM UIN Jakarta', tahun: 2023, tingkat: 'Mahasiswa' },
-      { juara: 'Juara 3', kategori: 'Da\'i/Da\'iyah', event: 'ARIF – Teater FDIKOM UIN Jakarta', tahun: 2023, tingkat: 'Mahasiswa' },
-      { juara: 'Harapan 2', kategori: 'Marawis El-HIQMA', event: 'Festival Marawis 1444 H di Metro', tahun: 2023, tingkat: 'Umum' },
-      { juara: 'Harapan 1', kategori: 'MHQ 10 Juz', event: 'IAT Festival – Fakultas Ushuluddin UIN Jakarta', tahun: 2023, tingkat: 'Mahasiswa' },
-      { juara: 'Juara 1', kategori: 'MHQ 5 Juz', event: 'IAT Festival – Fakultas Ushuluddin UIN Jakarta', tahun: 2023, tingkat: 'Mahasiswa' },
-      { juara: 'Juara 3', kategori: 'MHQ 5 Juz', event: 'IAT Festival – Fakultas Ushuluddin UIN Jakarta', tahun: 2023, tingkat: 'Mahasiswa' },
-      { juara: 'Juara 2', kategori: 'Musabaqah Tilawatil Qur\'an (MTQ)', event: 'IAT Festival – Fakultas Ushuluddin UIN Jakarta', tahun: 2023, tingkat: 'Mahasiswa' },
-      { juara: 'Harapan 2', kategori: 'Musabaqah Syarhil Qur\'an (MSQ)', event: 'ICU UKKI Universitas Negeri Surabaya (Online)', tahun: 2023, tingkat: 'Nasional' },
-      { juara: 'Juara 2', kategori: 'Hadrah El-HIQMA', event: 'Festival Hadrah Universitas Satya Negara Indonesia', tahun: 2023, tingkat: 'Jabodetabek' },
-      { juara: 'Juara 1', kategori: 'Da\'i', event: 'National Competition Islamic Festival Universitas Brawijaya (Online)', tahun: 2023, tingkat: 'Nasional' },
-      { juara: 'Juara 3', kategori: 'Da\'i', event: 'Al-Musabaqat UIN Sunan Ampel Surabaya', tahun: 2023, tingkat: 'Nasional' },
-      { juara: 'Juara 3', kategori: 'Musabaqah Syarhil Qur\'an (MSQ)', event: 'PORSI JAWARA PTKIN UIN KHAS Jember', tahun: 2023, tingkat: 'Jawa-Madura' },
-      { juara: 'Juara 1', kategori: 'Da\'i', event: 'PORSI JAWARA PTKIN UIN KHAS Jember', tahun: 2023, tingkat: 'Jawa-Madura' },
-      { juara: 'Juara 3', kategori: 'Da\'i', event: 'ICU UKKI Universitas Negeri Surabaya (Online)', tahun: 2023, tingkat: 'Nasional' },
-
-      // --- 2024 ---
-      { juara: 'Juara 1', kategori: 'Da\'i/Da\'iyah', event: 'Ayasofya Gebyar Ramadhan – Ayasofya Center Indonesia', tahun: 2024, tingkat: 'Umum' },
-      { juara: 'Juara 2', kategori: 'Da\'i/Da\'iyah', event: 'Ayasofya Gebyar Ramadhan – Ayasofya Center Indonesia', tahun: 2024, tingkat: 'Umum' },
-      { juara: 'Juara 3', kategori: 'Da\'i/Da\'iyah', event: 'Ayasofya Gebyar Ramadhan – Ayasofya Center Indonesia', tahun: 2024, tingkat: 'Umum' },
-      { juara: 'Juara 1', kategori: 'Musabaqah Hifzil Qur\'an (MHQ)', event: 'Ayasofya Gebyar Ramadhan – Teater FDIKOM', tahun: 2024, tingkat: 'Umum' },
-      { juara: 'Juara 3', kategori: 'Musabaqah Hifzil Qur\'an (MHQ)', event: 'Ayasofya Gebyar Ramadhan – Teater FDIKOM', tahun: 2024, tingkat: 'Umum' },
-      { juara: 'Juara 1', kategori: 'Musabaqah Tilawatil Qur\'an (MTQ)', event: 'Ramadhan Lecture Movement FSH', tahun: 2024, tingkat: 'Mahasiswa' },
-      { juara: 'Harapan 1', kategori: 'Musabaqah Tilawatil Qur\'an (MTQ)', event: 'Milad JQH Al Mizan UIN Suka', tahun: 2024, tingkat: 'Mahasiswa' },
-      { juara: 'Juara 3', kategori: 'Da\'i/Da\'iyah', event: 'PTQ RRI Bogor', tahun: 2024, tingkat: 'Umum' },
-      { juara: 'Juara 3', kategori: 'Da\'i/Da\'iyah', event: 'PTQ RRI Banten', tahun: 2024, tingkat: 'Umum' },
-      { juara: 'Harapan 2', kategori: 'Da\'i/Da\'iyah', event: 'PTQ RRI Jakarta (Online)', tahun: 2024, tingkat: 'Umum' },
-      { juara: 'Juara 1', kategori: 'Da\'i/Da\'iyah', event: 'GESIDAR (Online)', tahun: 2024, tingkat: 'Umum' },
-      { juara: 'Harapan 3', kategori: 'MSQ Tim 1', event: 'GESIDAR (Online)', tahun: 2024, tingkat: 'Umum' },
-      { juara: 'Harapan 1', kategori: 'Da\'i/Da\'iyah', event: 'GESIDAR (Online)', tahun: 2024, tingkat: 'Umum' },
-      { juara: 'Terbaik 7', kategori: 'MSQ Tim 2', event: 'GESIDAR (Online)', tahun: 2024, tingkat: 'Umum' },
-      { juara: 'Juara 3', kategori: 'Musabaqah Syarhil Qur\'an (MSQ)', event: 'Gebyar Sabilussalam', tahun: 2024, tingkat: 'Umum' },
-
-      // --- 2025 ---
-      { juara: 'Harapan 1', kategori: 'Musabaqah Syarhil Qur\'an', event: 'TPQ Nurul Huda (Online)', tahun: 2025, tingkat: 'Mahasiswa' },
-      { juara: 'Juara 2', kategori: 'Musabaqah Syarhil Qur\'an', event: 'Festival Ramadhan Competition (Online)', tahun: 2025, tingkat: 'Mahasiswa' },
-      { juara: 'Juara 1', kategori: 'Da\'i/Da\'iyah', event: 'Perlombaan UHAMKA', tahun: 2025, tingkat: 'Umum' },
-      { juara: 'Harapan 1', kategori: 'Lagu Islami', event: 'Perlombaan UHAMKA', tahun: 2025, tingkat: 'Umum' },
-      { juara: 'Juara 3', kategori: 'Da\'i/Da\'iyah', event: 'Ayasofya Gebyar Ramadhan – Masjid Al-Mughirah', tahun: 2025, tingkat: 'Umum' },
-      { juara: 'Juara 2', kategori: 'Poster Islami', event: 'Ayasofya Gebyar Ramadhan – Masjid Al-Mughirah', tahun: 2025, tingkat: 'Umum' },
-      { juara: 'Juara 2', kategori: 'Marawis', event: 'Festival Marawis – Mall Ciputra Cibubur', tahun: 2025, tingkat: 'Umum' },
-      { juara: 'Juara Favorit', kategori: 'Musabaqah Syarhil Qur\'an (MSQ) Tim', event: 'MUFI XI JDFI UIN Malang', tahun: 2025, tingkat: 'Mahasiswa' },
-      { juara: 'Juara Favorit', kategori: 'Kaligrafi', event: 'MUFI XI JDFI UIN Malang', tahun: 2025, tingkat: 'Mahasiswa' },
-      { juara: 'Juara 3', kategori: 'Sholawat', event: 'FAROBIY II (Online)', tahun: 2025, tingkat: 'Umum' },
-    ];
-
-    // Sort: newest first, Internasional first within same year
-    awards.sort((a, b) => {
-      if (b.tahun !== a.tahun) return b.tahun - a.tahun;
-      if (a.tingkat === 'Internasional') return -1;
-      if (b.tingkat === 'Internasional') return 1;
-      return 0;
-    });
-
-    // ==========================================
-    // RENDER LOGIC
-    // ==========================================
     function getTrophyStyle(juara) {
-      const j = juara.toLowerCase();
+      const j = String(juara || '').toLowerCase();
       if (j.includes('juara 1') || j.includes('terbaik 1')) return { cls: 'trophy-gold', icon: '🥇', text: 'text-yellow-800' };
       if (j.includes('juara 2') || j.includes('terbaik 2')) return { cls: 'trophy-silver', icon: '🥈', text: 'text-gray-700' };
       if (j.includes('juara 3') || j.includes('terbaik 3')) return { cls: 'trophy-bronze', icon: '🥉', text: 'text-amber-900' };
@@ -285,37 +215,55 @@
       return map[tingkat] || 'bg-gray-100 text-gray-600 border-gray-200';
     }
 
+    function openPrestasiLightbox(idx) {
+      const item = renderedAwards[idx];
+      if (!item || !isSafeMediaUrl(item.foto_url)) return;
+      document.getElementById('prestasi-lightbox-img').src = item.foto_url;
+      document.getElementById('prestasi-lightbox-title').textContent = `${item.juara} — ${item.kategori}`;
+      document.getElementById('prestasi-lightbox-sub').textContent =
+        `${item.event} (${item.tahun})${item.nama_peraih ? ` • Peraih: ${item.nama_peraih}` : ''}`;
+      const lb = document.getElementById('prestasi-lightbox');
+      lb.classList.remove('hidden');
+      lb.classList.add('flex');
+    }
+
+    function closePrestasiLightbox() {
+      const lb = document.getElementById('prestasi-lightbox');
+      lb.classList.add('hidden');
+      lb.classList.remove('flex');
+    }
+
     function renderCards(list) {
       const grid = document.getElementById('awards-grid');
       const countEl = document.getElementById('result-count');
+      renderedAwards = list;
 
       if (list.length === 0) {
-        grid.innerHTML = `<div class="col-span-3 text-center py-20 text-gray-400 font-medium">Tidak ada prestasi ditemukan untuk filter ini.</div>`;
+        grid.innerHTML = `<div class="col-span-full text-center py-20 text-gray-400 font-medium">Tidak ada prestasi ditemukan untuk filter ini.</div>`;
         countEl.textContent = '';
         return;
       }
 
       countEl.textContent = `Menampilkan ${list.length} prestasi`;
 
-      // Group by year for section headers
       const grouped = {};
-      list.forEach(a => {
+      list.forEach((a, flatIndex) => {
         if (!grouped[a.tahun]) grouped[a.tahun] = [];
-        grouped[a.tahun].push(a);
+        grouped[a.tahun].push({ ...a, _flatIndex: flatIndex });
       });
 
       let html = '';
-      const sortedYears = Object.keys(grouped).sort((a, b) => b - a);
+      const sortedYears = Object.keys(grouped).sort((a, b) => Number(b) - Number(a));
 
-      sortedYears.forEach(year => {
-        const isIntl = grouped[year].some(a => a.tingkat === 'Internasional');
+      sortedYears.forEach((year) => {
+        const isIntl = grouped[year].some((a) => a.tingkat === 'Internasional');
         const yearBg = isIntl ? 'intl-banner' : 'bg-hiqma-navy';
 
         html += `
-          <div class="col-span-1 md:col-span-2 lg:col-span-3 year-tag" id="year-${year}">
+          <div class="col-span-1 md:col-span-2 lg:col-span-3 year-tag" id="year-${escapeHtml(year)}">
             <div class="flex items-center gap-4 py-2">
               <div class="${yearBg} text-white font-extrabold text-lg px-6 py-2 rounded-xl shadow-sm">
-                ${year}
+                ${escapeHtml(year)}
                 ${isIntl ? '<span class="ml-2 text-hiqma-gold text-xs font-bold">★ INTERNASIONAL</span>' : ''}
               </div>
               <div class="flex-1 h-px bg-gray-200"></div>
@@ -328,23 +276,37 @@
           const { cls, icon, text } = getTrophyStyle(a.juara);
           const levelCls = getLevelBadge(a.tingkat);
           const delayClass = 'reveal-delay-' + ((index % 3) + 1);
+          const hasPhoto = isSafeMediaUrl(a.foto_url);
 
           html += `
-            <div class="award-card bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden flex flex-col reveal-hidden ${delayClass}" data-tingkat="${a.tingkat}">
-              <!-- Trophy Header -->
+            <div class="award-card bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden flex flex-col reveal-hidden reveal-visible ${delayClass}" data-tingkat="${escapeHtml(a.tingkat)}">
+              ${
+                hasPhoto
+                  ? `<button type="button" onclick="openPrestasiLightbox(${a._flatIndex})" class="h-44 w-full overflow-hidden bg-gray-100 block relative group">
+                      <img src="${escapeHtml(a.foto_url)}" alt="${escapeHtml(a.event)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                      <span class="absolute bottom-2 right-2 px-2 py-0.5 rounded-md bg-black/60 text-white text-[10px] font-semibold">Lihat Foto</span>
+                    </button>`
+                  : ''
+              }
               <div class="${cls} px-5 py-4 flex items-center gap-3">
                 <span class="text-3xl" role="img" aria-label="trophy">${icon}</span>
                 <div>
-                  <div class="${text} font-extrabold text-sm leading-tight">${a.juara}</div>
-                  <div class="${text} opacity-70 text-xs font-semibold">${a.kategori}</div>
+                  <div class="${text} font-extrabold text-sm leading-tight">${escapeHtml(a.juara)}</div>
+                  <div class="${text} opacity-75 text-xs font-semibold">${escapeHtml(a.kategori)}</div>
                 </div>
               </div>
-              <!-- Card Body -->
               <div class="p-5 flex-grow flex flex-col justify-between gap-3">
-                <p class="text-hiqma-navy font-semibold text-sm leading-snug">${a.event}</p>
+                <div class="space-y-1.5">
+                  <p class="text-hiqma-navy font-semibold text-sm leading-snug">${escapeHtml(a.event)}</p>
+                  ${
+                    a.nama_peraih
+                      ? `<p class="text-xs font-bold text-hiqma-gold">Peraih: ${escapeHtml(a.nama_peraih)}</p>`
+                      : ''
+                  }
+                </div>
                 <div class="flex items-center justify-between mt-auto pt-3 border-t border-gray-50">
-                  <span class="text-xs font-bold text-gray-400">${a.tahun}</span>
-                  <span class="px-2.5 py-1 rounded-full text-[10px] font-bold border ${levelCls}">${a.tingkat}</span>
+                  <span class="text-xs font-bold text-gray-400">${escapeHtml(a.tahun)}</span>
+                  <span class="px-2.5 py-1 rounded-full text-[10px] font-bold border ${levelCls}">${escapeHtml(a.tingkat)}</span>
                 </div>
               </div>
             </div>
@@ -353,47 +315,79 @@
       });
 
       grid.innerHTML = html;
-      
-      // Re-observe newly rendered card items
-      if (window.revealObserver) {
-        const newReveals = grid.querySelectorAll('.reveal-hidden');
-        newReveals.forEach(el => window.revealObserver.observe(el));
-      }
     }
 
-    // Initial render
-    renderCards(awards);
-
-    // ==========================================
-    // FILTER LOGIC
-    // ==========================================
-    let currentFilter = 'semua';
-
-    function filterAwards(tingkat) {
-      currentFilter = tingkat;
-
-      // Update button states
-      document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
-      document.getElementById(`filter-${tingkat}`).classList.add('active');
-
-      const filtered = tingkat === 'semua' ? awards : awards.filter(a => a.tingkat === tingkat);
+    function applyFilters() {
+      const q = currentSearch.toLowerCase();
+      const filtered = awards.filter((a) => {
+        const matchTingkat = currentFilter === 'semua' || a.tingkat === currentFilter;
+        const matchSearch =
+          !q ||
+          String(a.juara || '').toLowerCase().includes(q) ||
+          String(a.kategori || '').toLowerCase().includes(q) ||
+          String(a.event || '').toLowerCase().includes(q) ||
+          String(a.nama_peraih || '').toLowerCase().includes(q) ||
+          String(a.tahun || '').includes(q);
+        return matchTingkat && matchSearch;
+      });
       renderCards(filtered);
     }
 
-    // Scroll Reveal Animation using Intersection Observer
+    function filterAwards(tingkat) {
+      currentFilter = tingkat;
+      document.querySelectorAll('.filter-btn').forEach((btn) => btn.classList.remove('active'));
+      const activeBtn = document.getElementById(`filter-${tingkat}`);
+      if (activeBtn) activeBtn.classList.add('active');
+      applyFilters();
+    }
+
+    async function loadPublicPrestasi() {
+      const grid = document.getElementById('awards-grid');
+      grid.innerHTML = '<div class="col-span-full text-center py-16 text-gray-400">Memuat data prestasi HIQMA...</div>';
+
+      try {
+        const res = await fetch('/api/prestasi');
+        const payload = await res.json();
+        if (!res.ok || payload.status !== 'success') {
+          throw new Error(payload.message || 'Gagal memuat prestasi.');
+        }
+
+        awards = payload.data || [];
+        const stats = payload.stats || {};
+        document.getElementById('stat-internasional').textContent = stats.internasional ?? 0;
+        document.getElementById('stat-nasional').textContent = stats.nasionalRegional ?? 0;
+        document.getElementById('stat-kategori').textContent = `${stats.kategoriCount ?? 0}+`;
+        document.getElementById('stat-tahun').textContent = stats.tahunCount ?? 0;
+
+        applyFilters();
+      } catch (err) {
+        console.error(err);
+        grid.innerHTML = '<div class="col-span-full text-center py-16 text-red-500">Gagal memuat daftar prestasi saat ini.</div>';
+      }
+    }
+
+    document.getElementById('prestasi-public-search')?.addEventListener('input', (e) => {
+      currentSearch = e.target.value.trim();
+      applyFilters();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closePrestasiLightbox();
+    });
+
+    // Scroll Reveal Animation for Hero
     const revealElements = document.querySelectorAll('.reveal-hidden');
     window.revealObserver = new IntersectionObserver((entries, observer) => {
-      entries.forEach(entry => {
+      entries.forEach((entry) => {
         if (entry.isIntersecting) {
           entry.target.classList.add('reveal-visible');
           observer.unobserve(entry.target);
         }
       });
-    }, {
-      threshold: 0.1,
-      rootMargin: '0px 0px -50px 0px'
-    });
-    revealElements.forEach(el => window.revealObserver.observe(el));
+    }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+    revealElements.forEach((el) => window.revealObserver.observe(el));
+
+    document.addEventListener('DOMContentLoaded', loadPublicPrestasi);
   </script>
 </body>
 </html>

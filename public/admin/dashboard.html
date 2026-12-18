@@ -1,357 +1,483 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="id">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Portal Admin - HIQMA UIN Jakarta</title>
-  <link rel="icon" href="/Images/Logo-Hiqma-uinjkt.png">
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts -->
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-  <!-- Quill.js Rich Text Editor CSS -->
-  <link href="https://cdn.quilljs.com/1.3.6/quill.snow.css" rel="stylesheet">
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            'hiqma-navy': '#0F2D59',
-            'hiqma-gold': '#D4AF37',
-            'hiqma-cream': '#F9F8F6',
-          }
-        }
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Portal Admin - HIQMA UIN Jakarta</title>
+    <link rel="icon" href="/Images/Logo-Hiqma-uinjkt.png" />
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <!-- Quill.js Rich Text Editor CSS -->
+    <link
+      href="https://cdn.quilljs.com/1.3.6/quill.snow.css"
+      rel="stylesheet"
+    />
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              "hiqma-navy": "#0F2D59",
+              "hiqma-gold": "#D4AF37",
+              "hiqma-cream": "#F9F8F6",
+            },
+          },
+        },
+      };
+    </script>
+    <style>
+      /* Quill Editor custom styling */
+      .ql-editor {
+        min-height: 200px;
+        font-family: "Plus Jakarta Sans", sans-serif;
+        font-size: 14px;
       }
-    }
-  </script>
-  <style>
-    /* Quill Editor custom styling */
-    .ql-editor {
-      min-height: 200px;
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: 14px;
-    }
-    .ql-toolbar.ql-snow {
-      border-top-left-radius: 12px;
-      border-top-right-radius: 12px;
-      border-color: rgba(229, 231, 235, 1);
-    }
-    #editor-container {
-      border-bottom-left-radius: 12px;
-      border-bottom-right-radius: 12px;
-      border-color: rgba(229, 231, 235, 1);
-    }
-  </style>
-</head>
-<body class="bg-gray-50 min-h-screen font-['Plus_Jakarta_Sans'] flex flex-col">
-
-  <!-- Top Navigation Header -->
-  <header class="bg-hiqma-navy text-white shadow-md py-4 px-6 flex items-center justify-between sticky top-0 z-40">
-    <div class="flex items-center gap-3">
-      <img src="/Images/Logo-Hiqma-uinjkt.png" alt="Logo HIQMA" class="h-10 w-10 object-contain bg-white/10 rounded-full p-1 border border-hiqma-gold/30">
-      <div>
-        <h1 class="text-sm font-bold tracking-wide">PORTAL ADMIN</h1>
-        <p class="text-[10px] text-white/60">HIQMA UIN Jakarta</p>
-      </div>
-    </div>
-    
-    <div class="flex items-center gap-3 sm:gap-4">
-      <span id="admin-role-badge" class="hidden px-2.5 py-1 rounded-full bg-hiqma-gold/20 border border-hiqma-gold/40 text-hiqma-gold text-[10px] font-bold tracking-wide"></span>
-      <div class="text-right hidden sm:block">
-        <p id="admin-name" class="text-xs font-bold text-hiqma-gold">Administrator</p>
-        <p id="admin-email" class="text-[9px] text-white/50">admin@hiqma.org</p>
-      </div>
-      <button onclick="handleLogout()" class="bg-red-500/10 hover:bg-red-500/20 text-red-200 border border-red-500/30 px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all">
-        <span>Logout</span>
-        <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-        </svg>
-      </button>
-    </div>
-  </header>
-
-  <!-- Dashboard Container -->
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6 flex-grow w-full">
-    
-    <!-- Welcome banner / stats (Publikasi) -->
-    <div id="publication-stats-bar" class="hidden grid grid-cols-1 sm:grid-cols-3 gap-6">
-      
-      <!-- Card 1: Total -->
-      <div class="bg-white border border-gray-100 p-6 rounded-2xl shadow-sm flex items-center justify-between">
-        <div class="space-y-1">
-          <p class="text-xs font-bold text-gray-400 uppercase tracking-wider">Total Publikasi</p>
-          <p id="stat-total" class="text-3xl font-extrabold text-hiqma-navy">-</p>
-        </div>
-        <div class="h-12 w-12 rounded-xl bg-hiqma-navy/5 text-hiqma-navy flex items-center justify-center">
-          <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z" />
-          </svg>
-        </div>
-      </div>
-
-      <!-- Card 2: Published -->
-      <div class="bg-white border border-gray-100 p-6 rounded-2xl shadow-sm flex items-center justify-between">
-        <div class="space-y-1">
-          <p class="text-xs font-bold text-gray-400 uppercase tracking-wider">Status Terbit</p>
-          <p id="stat-published" class="text-3xl font-extrabold text-green-600">-</p>
-        </div>
-        <div class="h-12 w-12 rounded-xl bg-green-50 text-green-600 flex items-center justify-center">
-          <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-          </svg>
-        </div>
-      </div>
-
-      <!-- Card 3: Draft -->
-      <div class="bg-white border border-gray-100 p-6 rounded-2xl shadow-sm flex items-center justify-between">
-        <div class="space-y-1">
-          <p class="text-xs font-bold text-gray-400 uppercase tracking-wider">Status Draf</p>
-          <p id="stat-draft" class="text-3xl font-extrabold text-orange-500">-</p>
-        </div>
-        <div class="h-12 w-12 rounded-xl bg-orange-50 text-orange-50 flex items-center justify-center">
-          <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-          </svg>
-        </div>
-      </div>
-
-    </div>
-
-    <!-- Tab Switcher (Role-based) -->
-    <div class="flex gap-2 sm:gap-4 border-b border-gray-200 overflow-x-auto whitespace-nowrap pb-px">
-      <button id="tab-artikel" onclick="switchTab('artikel')" class="hidden px-3 sm:px-4 py-2.5 text-xs font-semibold text-gray-500 hover:text-hiqma-navy transition-all focus:outline-none">Kelola Artikel</button>
-      <button id="tab-galeri" onclick="switchTab('galeri')" class="hidden px-3 sm:px-4 py-2.5 text-xs font-semibold text-gray-500 hover:text-hiqma-navy transition-all focus:outline-none">Kelola Galeri</button>
-      <button id="tab-absensi" onclick="switchTab('absensi')" class="hidden px-3 sm:px-4 py-2.5 text-xs font-semibold text-gray-500 hover:text-hiqma-navy transition-all focus:outline-none">Absensi Pendidikan</button>
-      <button id="tab-rekap" onclick="switchTab('rekap')" class="hidden px-3 sm:px-4 py-2.5 text-xs font-semibold text-gray-500 hover:text-hiqma-navy transition-all focus:outline-none">Rekap Evaluasi</button>
-      <button id="tab-anggota" onclick="switchTab('anggota')" class="hidden px-3 sm:px-4 py-2.5 text-xs font-semibold text-gray-500 hover:text-hiqma-navy transition-all focus:outline-none">Daftar Anggota</button>
-      <button id="tab-users" onclick="switchTab('users')" class="hidden px-3 sm:px-4 py-2.5 text-xs font-semibold text-gray-500 hover:text-hiqma-navy transition-all focus:outline-none">Akun Pengurus</button>
-    </div>
-
-    <!-- Articles Panel -->
-    <div id="panel-artikel" class="bg-white border border-gray-100 rounded-2xl shadow-sm overflow-hidden hidden">
-      
-      <!-- Panel Header -->
-      <div class="p-6 border-b border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      .ql-toolbar.ql-snow {
+        border-top-left-radius: 12px;
+        border-top-right-radius: 12px;
+        border-color: rgba(229, 231, 235, 1);
+      }
+      #editor-container {
+        border-bottom-left-radius: 12px;
+        border-bottom-right-radius: 12px;
+        border-color: rgba(229, 231, 235, 1);
+      }
+    </style>
+  </head>
+  <body
+    class="bg-gray-50 min-h-screen font-['Plus_Jakarta_Sans'] flex flex-col"
+  >
+    <!-- Top Navigation Header -->
+    <header
+      class="bg-hiqma-navy text-white shadow-md py-4 px-6 flex items-center justify-between sticky top-0 z-40"
+    >
+      <div class="flex items-center gap-3">
+        <img
+          src="/Images/Logo-Hiqma-uinjkt.png"
+          alt="Logo HIQMA"
+          class="h-10 w-10 object-contain bg-white/10 rounded-full p-1 border border-hiqma-gold/30"
+        />
         <div>
-          <h2 class="text-lg font-bold text-hiqma-navy">Daftar Publikasi Humas</h2>
-          <p class="text-xs text-gray-400">Tim PR bisa menulis, merilis, atau mendrafkan artikel melalui panel ini.</p>
+          <h1 class="text-sm font-bold tracking-wide">PORTAL ADMIN</h1>
+          <p class="text-[10px] text-white/60">HIQMA UIN Jakarta</p>
         </div>
-        
-        <button onclick="openModal('add')" class="bg-hiqma-gold hover:bg-yellow-600 text-hiqma-navy font-bold px-4 py-2.5 rounded-xl text-xs flex items-center gap-1.5 transition-all shadow-sm">
-          <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+      </div>
+
+      <div class="flex items-center gap-3 sm:gap-4">
+        <span
+          id="admin-role-badge"
+          class="hidden px-2.5 py-1 rounded-full bg-hiqma-gold/20 border border-hiqma-gold/40 text-hiqma-gold text-[10px] font-bold tracking-wide"
+        ></span>
+        <div class="text-right hidden sm:block">
+          <p id="admin-name" class="text-xs font-bold text-hiqma-gold">
+            Administrator
+          </p>
+          <p id="admin-email" class="text-[9px] text-white/50">
+            admin@hiqma.org
+          </p>
+        </div>
+        <button
+          onclick="handleLogout()"
+          class="bg-red-500/10 hover:bg-red-500/20 text-red-200 border border-red-500/30 px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all"
+        >
+          <span>Logout</span>
+          <svg
+            class="h-3.5 w-3.5"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"
+            />
           </svg>
-          <span>Tulis Publikasi</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Dashboard Container -->
+    <main
+      class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6 flex-grow w-full"
+    >
+      <!-- Welcome banner / stats (Publikasi) -->
+      <div
+        id="publication-stats-bar"
+        class="hidden grid grid-cols-1 sm:grid-cols-3 gap-6"
+      >
+        <!-- Card 1: Total -->
+        <div
+          class="bg-white border border-gray-100 p-6 rounded-2xl shadow-sm flex items-center justify-between"
+        >
+          <div class="space-y-1">
+            <p class="text-xs font-bold text-gray-400 uppercase tracking-wider">
+              Total Publikasi
+            </p>
+            <p id="stat-total" class="text-3xl font-extrabold text-hiqma-navy">
+              -
+            </p>
+          </div>
+          <div
+            class="h-12 w-12 rounded-xl bg-hiqma-navy/5 text-hiqma-navy flex items-center justify-center"
+          >
+            <svg
+              class="h-6 w-6"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"
+              />
+            </svg>
+          </div>
+        </div>
+
+        <!-- Card 2: Published -->
+        <div
+          class="bg-white border border-gray-100 p-6 rounded-2xl shadow-sm flex items-center justify-between"
+        >
+          <div class="space-y-1">
+            <p class="text-xs font-bold text-gray-400 uppercase tracking-wider">
+              Status Terbit
+            </p>
+            <p
+              id="stat-published"
+              class="text-3xl font-extrabold text-green-600"
+            >
+              -
+            </p>
+          </div>
+          <div
+            class="h-12 w-12 rounded-xl bg-green-50 text-green-600 flex items-center justify-center"
+          >
+            <svg
+              class="h-6 w-6"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
+              />
+            </svg>
+          </div>
+        </div>
+
+        <!-- Card 3: Draft -->
+        <div
+          class="bg-white border border-gray-100 p-6 rounded-2xl shadow-sm flex items-center justify-between"
+        >
+          <div class="space-y-1">
+            <p class="text-xs font-bold text-gray-400 uppercase tracking-wider">
+              Status Draf
+            </p>
+            <p id="stat-draft" class="text-3xl font-extrabold text-orange-500">
+              -
+            </p>
+          </div>
+          <div
+            class="h-12 w-12 rounded-xl bg-orange-50 text-orange-50 flex items-center justify-center"
+          >
+            <svg
+              class="h-6 w-6"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
+              />
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab Switcher (Role-based) -->
+      <div
+        class="flex gap-2 sm:gap-4 border-b border-gray-200 overflow-x-auto whitespace-nowrap pb-px"
+      >
+        <button
+          id="tab-artikel"
+          onclick="switchTab('artikel')"
+          class="hidden px-3 sm:px-4 py-2.5 text-xs font-semibold text-gray-500 hover:text-hiqma-navy transition-all focus:outline-none"
+        >
+          Kelola Artikel
+        </button>
+        <button
+          id="tab-galeri"
+          onclick="switchTab('galeri')"
+          class="hidden px-3 sm:px-4 py-2.5 text-xs font-semibold text-gray-500 hover:text-hiqma-navy transition-all focus:outline-none"
+        >
+          Kelola Galeri
+        </button>
+        <button
+          id="tab-absensi"
+          onclick="switchTab('absensi')"
+          class="hidden px-3 sm:px-4 py-2.5 text-xs font-semibold text-gray-500 hover:text-hiqma-navy transition-all focus:outline-none"
+        >
+          Absensi Pendidikan
+        </button>
+        <button
+          id="tab-rekap"
+          onclick="switchTab('rekap')"
+          class="hidden px-3 sm:px-4 py-2.5 text-xs font-semibold text-gray-500 hover:text-hiqma-navy transition-all focus:outline-none"
+        >
+          Rekap Evaluasi
+        </button>
+        <button
+          id="tab-anggota"
+          onclick="switchTab('anggota')"
+          class="hidden px-3 sm:px-4 py-2.5 text-xs font-semibold text-gray-500 hover:text-hiqma-navy transition-all focus:outline-none"
+        >
+          Daftar Anggota
+        </button>
+        <button
+          id="tab-prestasi"
+          onclick="switchTab('prestasi')"
+          class="hidden px-3 sm:px-4 py-2.5 text-xs font-semibold text-gray-500 hover:text-hiqma-navy transition-all focus:outline-none"
+        >
+          Kelola Prestasi
+        </button>
+        <button
+          id="tab-booking"
+          onclick="switchTab('booking')"
+          class="hidden px-3 sm:px-4 py-2.5 text-xs font-semibold text-gray-500 hover:text-hiqma-navy transition-all focus:outline-none"
+        >
+          Booking Talent
+        </button>
+        <button
+          id="tab-users"
+          onclick="switchTab('users')"
+          class="hidden px-3 sm:px-4 py-2.5 text-xs font-semibold text-gray-500 hover:text-hiqma-navy transition-all focus:outline-none"
+        >
+          Akun Pengurus
         </button>
       </div>
 
-      <!-- Data Table -->
-      <div class="overflow-x-auto w-full">
-        <table class="w-full text-left text-xs border-collapse">
-          <thead>
-            <tr class="bg-gray-50 border-b border-gray-100 text-gray-400 uppercase tracking-wider font-bold">
-              <th class="p-4 w-20">Gambar</th>
-              <th class="p-4">Judul Publikasi</th>
-              <th class="p-4 w-32">Kategori</th>
-              <th class="p-4 w-32">Status</th>
-              <th class="p-4 w-40">Tgl Dibuat</th>
-              <th class="p-4 w-32 text-right">Aksi</th>
-            </tr>
-          </thead>
-          <tbody id="publications-tbody" class="divide-y divide-gray-100 text-gray-600">
-            <!-- Dynamic list generated by JS -->
-            <tr>
-              <td colspan="6" class="p-8 text-center text-gray-400">Sedang memuat data publikasi...</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+      <!-- Articles Panel -->
+      <div
+        id="panel-artikel"
+        class="bg-white border border-gray-100 rounded-2xl shadow-sm overflow-hidden hidden"
+      >
+        <!-- Panel Header -->
+        <div
+          class="p-6 border-b border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+        >
+          <div>
+            <h2 class="text-lg font-bold text-hiqma-navy">
+              Daftar Publikasi Humas
+            </h2>
+            <p class="text-xs text-gray-400">
+              Tim PR bisa menulis, merilis, atau mendrafkan artikel melalui
+              panel ini.
+            </p>
+          </div>
 
-    </div>
-
-    <!-- Gallery Panel -->
-    <div id="panel-galeri" class="bg-white border border-gray-100 rounded-2xl shadow-sm overflow-hidden hidden">
-      
-      <!-- Panel Header -->
-      <div class="p-6 border-b border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h2 class="text-lg font-bold text-hiqma-navy">Daftar Galeri Kegiatan</h2>
-          <p class="text-xs text-gray-400">Tim PR bisa mengunggah foto kegiatan atau menambahkan link dokumentasi video.</p>
+          <button
+            onclick="openModal('add')"
+            class="bg-hiqma-gold hover:bg-yellow-600 text-hiqma-navy font-bold px-4 py-2.5 rounded-xl text-xs flex items-center gap-1.5 transition-all shadow-sm"
+          >
+            <svg
+              class="h-4 w-4"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              stroke-width="2.5"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M12 4v16m8-8H4"
+              />
+            </svg>
+            <span>Tulis Publikasi</span>
+          </button>
         </div>
-        
-        <button onclick="openGalleryModal()" class="bg-hiqma-gold hover:bg-yellow-600 text-hiqma-navy font-bold px-4 py-2.5 rounded-xl text-xs flex items-center gap-1.5 transition-all shadow-sm">
-          <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
-          </svg>
-          <span>Tambah Dokumentasi</span>
-        </button>
+
+        <!-- Data Table -->
+        <div class="overflow-x-auto w-full">
+          <table class="w-full text-left text-xs border-collapse">
+            <thead>
+              <tr
+                class="bg-gray-50 border-b border-gray-100 text-gray-400 uppercase tracking-wider font-bold"
+              >
+                <th class="p-4 w-20">Gambar</th>
+                <th class="p-4">Judul Publikasi</th>
+                <th class="p-4 w-32">Kategori</th>
+                <th class="p-4 w-32">Status</th>
+                <th class="p-4 w-40">Tgl Dibuat</th>
+                <th class="p-4 w-32 text-right">Aksi</th>
+              </tr>
+            </thead>
+            <tbody
+              id="publications-tbody"
+              class="divide-y divide-gray-100 text-gray-600"
+            >
+              <!-- Dynamic list generated by JS -->
+              <tr>
+                <td colspan="6" class="p-8 text-center text-gray-400">
+                  Sedang memuat data publikasi...
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </div>
 
-      <!-- Data Table -->
-      <div class="overflow-x-auto w-full">
-        <table class="w-full text-left text-xs border-collapse">
-          <thead>
-            <tr class="bg-gray-50 border-b border-gray-100 text-gray-400 uppercase tracking-wider font-bold">
-              <th class="p-4 w-24">Media</th>
-              <th class="p-4">Nama Kegiatan</th>
-              <th class="p-4 w-28">Tipe</th>
-              <th class="p-4 w-48">Keterangan</th>
-              <th class="p-4 w-40">Tgl Kegiatan</th>
-              <th class="p-4 w-32 text-right">Aksi</th>
-            </tr>
-          </thead>
-          <tbody id="gallery-tbody" class="divide-y divide-gray-100 text-gray-600">
-            <tr>
-              <td colspan="6" class="p-8 text-center text-gray-400">Sedang memuat data galeri...</td>
-            </tr>
-          </tbody>
-        </table>
+      <!-- Gallery Panel -->
+      <div
+        id="panel-galeri"
+        class="bg-white border border-gray-100 rounded-2xl shadow-sm overflow-hidden hidden"
+      >
+        <!-- Panel Header -->
+        <div
+          class="p-6 border-b border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+        >
+          <div>
+            <h2 class="text-lg font-bold text-hiqma-navy">
+              Daftar Galeri Kegiatan
+            </h2>
+            <p class="text-xs text-gray-400">
+              Tim PR bisa mengunggah foto kegiatan atau menambahkan link
+              dokumentasi video.
+            </p>
+          </div>
+
+          <button
+            onclick="openGalleryModal()"
+            class="bg-hiqma-gold hover:bg-yellow-600 text-hiqma-navy font-bold px-4 py-2.5 rounded-xl text-xs flex items-center gap-1.5 transition-all shadow-sm"
+          >
+            <svg
+              class="h-4 w-4"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              stroke-width="2.5"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M12 4v16m8-8H4"
+              />
+            </svg>
+            <span>Tambah Dokumentasi</span>
+          </button>
+        </div>
+
+        <!-- Data Table -->
+        <div class="overflow-x-auto w-full">
+          <table class="w-full text-left text-xs border-collapse">
+            <thead>
+              <tr
+                class="bg-gray-50 border-b border-gray-100 text-gray-400 uppercase tracking-wider font-bold"
+              >
+                <th class="p-4 w-24">Media</th>
+                <th class="p-4">Nama Kegiatan</th>
+                <th class="p-4 w-28">Tipe</th>
+                <th class="p-4 w-48">Keterangan</th>
+                <th class="p-4 w-40">Tgl Kegiatan</th>
+                <th class="p-4 w-32 text-right">Aksi</th>
+              </tr>
+            </thead>
+            <tbody
+              id="gallery-tbody"
+              class="divide-y divide-gray-100 text-gray-600"
+            >
+              <tr>
+                <td colspan="6" class="p-8 text-center text-gray-400">
+                  Sedang memuat data galeri...
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </div>
 
-    </div>
-
-    <!-- ==========================================
+      <!-- ==========================================
          ABSENSI PENDIDIKAN PANEL (PD 8 DIVISI & PQ 1-6)
          ========================================== -->
-    <div id="panel-absensi" class="hidden space-y-6">
-      <!-- List View -->
-      <div id="absensi-list-view" class="bg-white border border-gray-100 rounded-2xl shadow-sm overflow-hidden">
-        <div class="p-5 sm:p-6 border-b border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <h2 class="text-lg font-bold text-hiqma-navy">Absensi Pendidikan (PD &amp; PQ)</h2>
-            <p class="text-xs text-gray-400">Buat pertemuan baru dan catat kehadiran anggota langsung dari HP atau laptop.</p>
-          </div>
-          <button type="button" onclick="window.AdminAbsensi.openCreateModal()" class="bg-hiqma-gold hover:bg-yellow-500 text-hiqma-navy font-bold px-4 py-2.5 rounded-xl text-xs shadow-sm transition-all">
-            + Buat Pertemuan Baru
-          </button>
-        </div>
-
-        <div class="p-4 sm:p-5 bg-gray-50/70 border-b border-gray-100 grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div>
-            <label class="text-[10px] font-bold text-gray-500 uppercase block mb-1">Jenis Pendidikan</label>
-            <select id="absensi-filter-jenis" class="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs bg-white focus:outline-none focus:border-hiqma-navy">
-              <option value="">Semua (PD &amp; PQ)</option>
-              <option value="PD">Pendidikan Divisi (PD)</option>
-              <option value="PQ">Pendidikan Al-Qur'an (PQ)</option>
-            </select>
-          </div>
-          <div id="absensi-filter-divisi-wrap">
-            <label class="text-[10px] font-bold text-gray-500 uppercase block mb-1">Divisi (PD)</label>
-            <select id="absensi-filter-divisi" class="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs bg-white focus:outline-none focus:border-hiqma-navy">
-              <option value="">Semua Divisi</option>
-            </select>
-          </div>
-          <div id="absensi-filter-pq-wrap">
-            <label class="text-[10px] font-bold text-gray-500 uppercase block mb-1">Tingkat PQ</label>
-            <select id="absensi-filter-pq" class="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs bg-white focus:outline-none focus:border-hiqma-navy">
-              <option value="">Semua PQ (1–6)</option>
-              <option value="1">PQ 1</option>
-              <option value="2">PQ 2</option>
-              <option value="3">PQ 3</option>
-              <option value="4">PQ 4</option>
-              <option value="5">PQ 5</option>
-              <option value="6">PQ 6</option>
-            </select>
-          </div>
-        </div>
-
-        <div id="pertemuan-list">
-          <div class="p-8 text-center text-xs text-gray-400">Memuat daftar pertemuan...</div>
-        </div>
-      </div>
-
-      <!-- Attendance Sheet View -->
-      <div id="absensi-sheet-view" class="hidden bg-white border border-gray-100 rounded-2xl shadow-sm overflow-hidden">
-        <div class="p-5 sm:p-6 border-b border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div class="space-y-1">
-            <button type="button" onclick="window.AdminAbsensi.closeSheet()" class="text-xs font-bold text-gray-500 hover:text-hiqma-navy mb-1 inline-flex items-center gap-1">&larr; Kembali ke Daftar Pertemuan</button>
-            <h2 id="sheet-title" class="text-lg font-extrabold text-hiqma-navy">Absensi Pertemuan</h2>
-            <p id="sheet-subtitle" class="text-xs text-gray-500">-</p>
-          </div>
-          <div class="flex flex-wrap gap-2 text-[11px] font-bold">
-            <span class="px-2.5 py-1 rounded-lg bg-green-50 text-green-700">Hadir: <span id="sheet-count-hadir">0</span></span>
-            <span class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700">Izin: <span id="sheet-count-izin">0</span></span>
-            <span class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700">Sakit: <span id="sheet-count-sakit">0</span></span>
-            <span class="px-2.5 py-1 rounded-lg bg-red-50 text-red-600">Alpha: <span id="sheet-count-alpha">0</span></span>
-          </div>
-        </div>
-
-        <div class="p-4 bg-gray-50/80 border-b border-gray-100 flex flex-col sm:flex-row gap-3 justify-between">
-          <input type="text" id="sheet-search" placeholder="Cari nama atau NIM peserta..." class="w-full sm:max-w-xs px-3.5 py-2 rounded-xl border border-gray-200 text-xs bg-white focus:outline-none focus:border-hiqma-navy">
-          <div class="flex flex-wrap gap-2">
-            <button type="button" onclick="window.AdminAbsensi.markAllPresent()" class="px-3.5 py-2 rounded-xl bg-green-50 hover:bg-green-600 hover:text-white text-green-700 text-xs font-bold border border-green-200 transition-colors">
-              Tandai Semua Hadir
-            </button>
-            <button type="button" onclick="window.AdminAbsensi.openGuestModal()" class="px-3.5 py-2 rounded-xl bg-white hover:border-hiqma-navy text-hiqma-navy text-xs font-bold border border-gray-200 transition-colors">
-              + Anggota Lintas Divisi
-            </button>
-          </div>
-        </div>
-
-        <div id="absensi-sheet-rows" class="divide-y divide-gray-100"></div>
-
-        <div class="p-4 sm:p-5 bg-white border-t border-gray-100 sticky bottom-0 flex justify-end gap-3">
-          <button type="button" onclick="window.AdminAbsensi.closeSheet()" class="px-4 py-2.5 rounded-xl border border-gray-200 text-gray-600 text-xs font-semibold hover:bg-gray-50">Tutup</button>
-          <button type="button" id="sheet-save-btn" onclick="window.AdminAbsensi.saveSheet()" class="px-6 py-2.5 rounded-xl bg-hiqma-navy hover:bg-opacity-90 text-white text-xs font-bold shadow-sm">
-            Simpan Kehadiran
-          </button>
-        </div>
-      </div>
-    </div>
-
-    <!-- ==========================================
-         REKAP EVALUASI PANEL
-         ========================================== -->
-    <div id="panel-rekap" class="hidden space-y-6">
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div class="bg-white border border-gray-100 p-5 rounded-2xl shadow-sm">
-          <p class="text-[11px] font-bold text-gray-400 uppercase tracking-wider">Pertemuan Terlaksana</p>
-          <p id="rekap-stat-pertemuan" class="text-3xl font-extrabold text-hiqma-navy mt-1">0</p>
-        </div>
-        <div class="bg-white border border-gray-100 p-5 rounded-2xl shadow-sm">
-          <p class="text-[11px] font-bold text-gray-400 uppercase tracking-wider">Anggota Tercatat</p>
-          <p id="rekap-stat-anggota" class="text-3xl font-extrabold text-hiqma-navy mt-1">0</p>
-        </div>
-        <div class="bg-white border border-gray-100 p-5 rounded-2xl shadow-sm">
-          <p class="text-[11px] font-bold text-gray-400 uppercase tracking-wider">Rata-rata Kehadiran</p>
-          <p id="rekap-stat-persen" class="text-3xl font-extrabold text-green-600 mt-1">0%</p>
-        </div>
-      </div>
-
-      <div class="bg-white border border-gray-100 rounded-2xl shadow-sm overflow-hidden">
-        <div class="p-5 sm:p-6 border-b border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <h2 class="text-lg font-bold text-hiqma-navy">Rekap Evaluasi Kehadiran</h2>
-            <p class="text-xs text-gray-400">Ringkasan otomatis siap pakai untuk laporan Evaluasi Akbar HIQMA.</p>
-          </div>
-          <button type="button" id="rekap-export-btn" onclick="window.AdminRekap.exportCsv()" class="bg-hiqma-gold hover:bg-yellow-500 text-hiqma-navy font-bold px-4 py-2.5 rounded-xl text-xs shadow-sm transition-all">
-            Export CSV (Excel)
-          </button>
-        </div>
-
-        <div class="p-4 sm:p-5 bg-gray-50/70 border-b border-gray-100 space-y-3">
-          <div class="flex flex-wrap gap-2">
-            <button type="button" onclick="window.AdminRekap.applyPresetDays(30)" class="px-3 py-1.5 rounded-lg bg-white border border-gray-200 hover:border-hiqma-navy text-[11px] font-semibold text-gray-700">30 Hari</button>
-            <button type="button" onclick="window.AdminRekap.applyPresetDays(90)" class="px-3 py-1.5 rounded-lg bg-hiqma-navy/5 border border-hiqma-navy/20 hover:border-hiqma-navy text-[11px] font-bold text-hiqma-navy">3 Bulan (Evaluasi Akbar)</button>
-            <button type="button" onclick="window.AdminRekap.applyPresetDays(180)" class="px-3 py-1.5 rounded-lg bg-white border border-gray-200 hover:border-hiqma-navy text-[11px] font-semibold text-gray-700">6 Bulan</button>
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+      <div id="panel-absensi" class="hidden space-y-6">
+        <!-- List View -->
+        <div
+          id="absensi-list-view"
+          class="bg-white border border-gray-100 rounded-2xl shadow-sm overflow-hidden"
+        >
+          <div
+            class="p-5 sm:p-6 border-b border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+          >
             <div>
-              <label class="text-[10px] font-bold text-gray-500 uppercase block mb-1">Jenis</label>
-              <select id="rekap-jenis" class="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs bg-white">
+              <h2 class="text-lg font-bold text-hiqma-navy">
+                Absensi Pendidikan (PD &amp; PQ)
+              </h2>
+              <p class="text-xs text-gray-400">
+                Buat pertemuan baru dan catat kehadiran anggota langsung dari HP
+                atau laptop.
+              </p>
+            </div>
+            <button
+              type="button"
+              onclick="window.AdminAbsensi.openCreateModal()"
+              class="bg-hiqma-gold hover:bg-yellow-500 text-hiqma-navy font-bold px-4 py-2.5 rounded-xl text-xs shadow-sm transition-all"
+            >
+              + Buat Pertemuan Baru
+            </button>
+          </div>
+
+          <div
+            class="p-4 sm:p-5 bg-gray-50/70 border-b border-gray-100 grid grid-cols-1 sm:grid-cols-3 gap-3"
+          >
+            <div>
+              <label
+                class="text-[10px] font-bold text-gray-500 uppercase block mb-1"
+                >Jenis Pendidikan</label
+              >
+              <select
+                id="absensi-filter-jenis"
+                class="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs bg-white focus:outline-none focus:border-hiqma-navy"
+              >
+                <option value="">Semua (PD &amp; PQ)</option>
                 <option value="PD">Pendidikan Divisi (PD)</option>
                 <option value="PQ">Pendidikan Al-Qur'an (PQ)</option>
               </select>
             </div>
-            <div id="rekap-divisi-wrap">
-              <label class="text-[10px] font-bold text-gray-500 uppercase block mb-1">Divisi</label>
-              <select id="rekap-divisi" class="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs bg-white">
+            <div id="absensi-filter-divisi-wrap">
+              <label
+                class="text-[10px] font-bold text-gray-500 uppercase block mb-1"
+                >Divisi (PD)</label
+              >
+              <select
+                id="absensi-filter-divisi"
+                class="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs bg-white focus:outline-none focus:border-hiqma-navy"
+              >
                 <option value="">Semua Divisi</option>
               </select>
             </div>
-            <div id="rekap-pq-wrap" class="hidden">
-              <label class="text-[10px] font-bold text-gray-500 uppercase block mb-1">Tingkat PQ</label>
-              <select id="rekap-pq" class="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs bg-white">
+            <div id="absensi-filter-pq-wrap">
+              <label
+                class="text-[10px] font-bold text-gray-500 uppercase block mb-1"
+                >Tingkat PQ</label
+              >
+              <select
+                id="absensi-filter-pq"
+                class="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs bg-white focus:outline-none focus:border-hiqma-navy"
+              >
                 <option value="">Semua PQ (1–6)</option>
                 <option value="1">PQ 1</option>
                 <option value="2">PQ 2</option>
@@ -361,306 +487,963 @@
                 <option value="6">PQ 6</option>
               </select>
             </div>
-            <div class="grid grid-cols-2 gap-2">
+          </div>
+
+          <div id="pertemuan-list">
+            <div class="p-8 text-center text-xs text-gray-400">
+              Memuat daftar pertemuan...
+            </div>
+          </div>
+        </div>
+
+        <!-- Attendance Sheet View -->
+        <div
+          id="absensi-sheet-view"
+          class="hidden bg-white border border-gray-100 rounded-2xl shadow-sm overflow-hidden"
+        >
+          <div
+            class="p-5 sm:p-6 border-b border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+          >
+            <div class="space-y-1">
+              <button
+                type="button"
+                onclick="window.AdminAbsensi.closeSheet()"
+                class="text-xs font-bold text-gray-500 hover:text-hiqma-navy mb-1 inline-flex items-center gap-1"
+              >
+                &larr; Kembali ke Daftar Pertemuan
+              </button>
+              <h2
+                id="sheet-title"
+                class="text-lg font-extrabold text-hiqma-navy"
+              >
+                Absensi Pertemuan
+              </h2>
+              <p id="sheet-subtitle" class="text-xs text-gray-500">-</p>
+            </div>
+            <div class="flex flex-wrap gap-2 text-[11px] font-bold">
+              <span class="px-2.5 py-1 rounded-lg bg-green-50 text-green-700"
+                >Hadir: <span id="sheet-count-hadir">0</span></span
+              >
+              <span class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700"
+                >Izin: <span id="sheet-count-izin">0</span></span
+              >
+              <span class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700"
+                >Sakit: <span id="sheet-count-sakit">0</span></span
+              >
+              <span class="px-2.5 py-1 rounded-lg bg-red-50 text-red-600"
+                >Alpha: <span id="sheet-count-alpha">0</span></span
+              >
+            </div>
+          </div>
+
+          <div
+            class="p-4 bg-gray-50/80 border-b border-gray-100 flex flex-col sm:flex-row gap-3 justify-between"
+          >
+            <input
+              type="text"
+              id="sheet-search"
+              placeholder="Cari nama atau NIM peserta..."
+              class="w-full sm:max-w-xs px-3.5 py-2 rounded-xl border border-gray-200 text-xs bg-white focus:outline-none focus:border-hiqma-navy"
+            />
+            <div class="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onclick="window.AdminAbsensi.markAllPresent()"
+                class="px-3.5 py-2 rounded-xl bg-green-50 hover:bg-green-600 hover:text-white text-green-700 text-xs font-bold border border-green-200 transition-colors"
+              >
+                Tandai Semua Hadir
+              </button>
+              <button
+                type="button"
+                onclick="window.AdminAbsensi.openGuestModal()"
+                class="px-3.5 py-2 rounded-xl bg-white hover:border-hiqma-navy text-hiqma-navy text-xs font-bold border border-gray-200 transition-colors"
+              >
+                + Anggota Lintas Divisi
+              </button>
+            </div>
+          </div>
+
+          <div id="absensi-sheet-rows" class="divide-y divide-gray-100"></div>
+
+          <div
+            class="p-4 sm:p-5 bg-white border-t border-gray-100 sticky bottom-0 flex justify-end gap-3"
+          >
+            <button
+              type="button"
+              onclick="window.AdminAbsensi.closeSheet()"
+              class="px-4 py-2.5 rounded-xl border border-gray-200 text-gray-600 text-xs font-semibold hover:bg-gray-50"
+            >
+              Tutup
+            </button>
+            <button
+              type="button"
+              id="sheet-save-btn"
+              onclick="window.AdminAbsensi.saveSheet()"
+              class="px-6 py-2.5 rounded-xl bg-hiqma-navy hover:bg-opacity-90 text-white text-xs font-bold shadow-sm"
+            >
+              Simpan Kehadiran
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==========================================
+         REKAP EVALUASI PANEL
+         ========================================== -->
+      <div id="panel-rekap" class="hidden space-y-6">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div
+            class="bg-white border border-gray-100 p-5 rounded-2xl shadow-sm"
+          >
+            <p
+              class="text-[11px] font-bold text-gray-400 uppercase tracking-wider"
+            >
+              Pertemuan Terlaksana
+            </p>
+            <p
+              id="rekap-stat-pertemuan"
+              class="text-3xl font-extrabold text-hiqma-navy mt-1"
+            >
+              0
+            </p>
+          </div>
+          <div
+            class="bg-white border border-gray-100 p-5 rounded-2xl shadow-sm"
+          >
+            <p
+              class="text-[11px] font-bold text-gray-400 uppercase tracking-wider"
+            >
+              Anggota Tercatat
+            </p>
+            <p
+              id="rekap-stat-anggota"
+              class="text-3xl font-extrabold text-hiqma-navy mt-1"
+            >
+              0
+            </p>
+          </div>
+          <div
+            class="bg-white border border-gray-100 p-5 rounded-2xl shadow-sm"
+          >
+            <p
+              class="text-[11px] font-bold text-gray-400 uppercase tracking-wider"
+            >
+              Rata-rata Kehadiran
+            </p>
+            <p
+              id="rekap-stat-persen"
+              class="text-3xl font-extrabold text-green-600 mt-1"
+            >
+              0%
+            </p>
+          </div>
+        </div>
+
+        <div
+          class="bg-white border border-gray-100 rounded-2xl shadow-sm overflow-hidden"
+        >
+          <div
+            class="p-5 sm:p-6 border-b border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+          >
+            <div>
+              <h2 class="text-lg font-bold text-hiqma-navy">
+                Rekap Evaluasi Kehadiran
+              </h2>
+              <p class="text-xs text-gray-400">
+                Ringkasan otomatis siap pakai untuk laporan Evaluasi Akbar
+                HIQMA.
+              </p>
+            </div>
+            <button
+              type="button"
+              id="rekap-export-btn"
+              onclick="window.AdminRekap.exportCsv()"
+              class="bg-hiqma-gold hover:bg-yellow-500 text-hiqma-navy font-bold px-4 py-2.5 rounded-xl text-xs shadow-sm transition-all"
+            >
+              Export CSV (Excel)
+            </button>
+          </div>
+
+          <div
+            class="p-4 sm:p-5 bg-gray-50/70 border-b border-gray-100 space-y-3"
+          >
+            <div class="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onclick="window.AdminRekap.applyPresetDays(30)"
+                class="px-3 py-1.5 rounded-lg bg-white border border-gray-200 hover:border-hiqma-navy text-[11px] font-semibold text-gray-700"
+              >
+                30 Hari
+              </button>
+              <button
+                type="button"
+                onclick="window.AdminRekap.applyPresetDays(90)"
+                class="px-3 py-1.5 rounded-lg bg-hiqma-navy/5 border border-hiqma-navy/20 hover:border-hiqma-navy text-[11px] font-bold text-hiqma-navy"
+              >
+                3 Bulan (Evaluasi Akbar)
+              </button>
+              <button
+                type="button"
+                onclick="window.AdminRekap.applyPresetDays(180)"
+                class="px-3 py-1.5 rounded-lg bg-white border border-gray-200 hover:border-hiqma-navy text-[11px] font-semibold text-gray-700"
+              >
+                6 Bulan
+              </button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
               <div>
-                <label class="text-[10px] font-bold text-gray-500 uppercase block mb-1">Dari</label>
-                <input type="date" id="rekap-dari" class="w-full rounded-xl border border-gray-200 px-2.5 py-2 text-xs bg-white">
+                <label
+                  class="text-[10px] font-bold text-gray-500 uppercase block mb-1"
+                  >Jenis</label
+                >
+                <select
+                  id="rekap-jenis"
+                  class="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs bg-white"
+                >
+                  <option value="PD">Pendidikan Divisi (PD)</option>
+                  <option value="PQ">Pendidikan Al-Qur'an (PQ)</option>
+                </select>
               </div>
-              <div>
-                <label class="text-[10px] font-bold text-gray-500 uppercase block mb-1">Sampai</label>
-                <input type="date" id="rekap-sampai" class="w-full rounded-xl border border-gray-200 px-2.5 py-2 text-xs bg-white">
+              <div id="rekap-divisi-wrap">
+                <label
+                  class="text-[10px] font-bold text-gray-500 uppercase block mb-1"
+                  >Divisi</label
+                >
+                <select
+                  id="rekap-divisi"
+                  class="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs bg-white"
+                >
+                  <option value="">Semua Divisi</option>
+                </select>
+              </div>
+              <div id="rekap-pq-wrap" class="hidden">
+                <label
+                  class="text-[10px] font-bold text-gray-500 uppercase block mb-1"
+                  >Tingkat PQ</label
+                >
+                <select
+                  id="rekap-pq"
+                  class="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs bg-white"
+                >
+                  <option value="">Semua PQ (1–6)</option>
+                  <option value="1">PQ 1</option>
+                  <option value="2">PQ 2</option>
+                  <option value="3">PQ 3</option>
+                  <option value="4">PQ 4</option>
+                  <option value="5">PQ 5</option>
+                  <option value="6">PQ 6</option>
+                </select>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label
+                    class="text-[10px] font-bold text-gray-500 uppercase block mb-1"
+                    >Dari</label
+                  >
+                  <input
+                    type="date"
+                    id="rekap-dari"
+                    class="w-full rounded-xl border border-gray-200 px-2.5 py-2 text-xs bg-white"
+                  />
+                </div>
+                <div>
+                  <label
+                    class="text-[10px] font-bold text-gray-500 uppercase block mb-1"
+                    >Sampai</label
+                  >
+                  <input
+                    type="date"
+                    id="rekap-sampai"
+                    class="w-full rounded-xl border border-gray-200 px-2.5 py-2 text-xs bg-white"
+                  />
+                </div>
               </div>
             </div>
           </div>
+
+          <div class="overflow-x-auto w-full">
+            <table class="w-full text-left text-xs border-collapse">
+              <thead>
+                <tr
+                  class="bg-gray-50 border-b border-gray-100 text-gray-400 uppercase tracking-wider font-bold text-[10px]"
+                >
+                  <th class="p-3.5 w-10">No</th>
+                  <th class="p-3.5">NIM</th>
+                  <th class="p-3.5">Nama</th>
+                  <th class="p-3.5">Angkatan</th>
+                  <th class="p-3.5 text-center">Hadir</th>
+                  <th class="p-3.5 text-center">Izin</th>
+                  <th class="p-3.5 text-center">Sakit</th>
+                  <th class="p-3.5 text-center">Alpha</th>
+                  <th class="p-3.5 text-right">Kehadiran</th>
+                </tr>
+              </thead>
+              <tbody
+                id="rekap-tbody"
+                class="divide-y divide-gray-100 text-gray-600"
+              >
+                <tr>
+                  <td colspan="9" class="p-8 text-center text-gray-400">
+                    Memuat rekap...
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==========================================
+         DAFTAR ANGGOTA & IMPORT CSV PANEL
+         ========================================== -->
+      <div
+        id="panel-anggota"
+        class="hidden bg-white border border-gray-100 rounded-2xl shadow-sm overflow-hidden"
+      >
+        <div
+          class="p-5 sm:p-6 border-b border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+        >
+          <div>
+            <h2 class="text-lg font-bold text-hiqma-navy">
+              Daftar Anggota HIQMA
+            </h2>
+            <p class="text-xs text-gray-400">
+              Kelola data anggota, lintas divisi (8 divisi), dan tingkat PQ 1–6.
+              <span
+                id="anggota-count-label"
+                class="font-semibold text-hiqma-navy"
+              ></span>
+            </p>
+          </div>
+          <div id="anggota-edit-actions" class="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onclick="window.AdminAnggota.downloadTemplate()"
+              class="px-3 py-2 rounded-xl border border-gray-200 hover:border-hiqma-navy text-gray-700 text-xs font-semibold bg-white"
+            >
+              Template CSV
+            </button>
+            <button
+              type="button"
+              onclick="window.AdminAnggota.openCsvModal()"
+              class="px-3.5 py-2 rounded-xl bg-hiqma-navy text-white hover:bg-opacity-90 text-xs font-bold"
+            >
+              Import CSV
+            </button>
+            <button
+              type="button"
+              onclick="window.AdminAnggota.openAdd()"
+              class="px-4 py-2 rounded-xl bg-hiqma-gold hover:bg-yellow-500 text-hiqma-navy text-xs font-bold shadow-sm"
+            >
+              + Tambah Anggota
+            </button>
+          </div>
+        </div>
+
+        <div
+          class="p-4 sm:p-5 bg-gray-50/70 border-b border-gray-100 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"
+        >
+          <input
+            type="text"
+            id="anggota-search"
+            placeholder="Cari nama, NIM, atau No. TRIK..."
+            class="w-full rounded-xl border border-gray-200 px-3.5 py-2 text-xs bg-white focus:outline-none focus:border-hiqma-navy"
+          />
+          <select
+            id="anggota-filter-divisi"
+            class="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs bg-white"
+          >
+            <option value="">Semua Divisi</option>
+          </select>
+          <select
+            id="anggota-filter-pq"
+            class="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs bg-white"
+          >
+            <option value="">Semua Tingkat PQ</option>
+            <option value="1">PQ 1</option>
+            <option value="2">PQ 2</option>
+            <option value="3">PQ 3</option>
+            <option value="4">PQ 4</option>
+            <option value="5">PQ 5</option>
+            <option value="6">PQ 6</option>
+          </select>
+          <select
+            id="anggota-filter-status"
+            class="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs bg-white"
+          >
+            <option value="">Semua Status</option>
+            <option value="Cata">Cata</option>
+            <option value="Aktif">Aktif</option>
+            <option value="Alumni">Alumni</option>
+            <option value="Nonaktif">Nonaktif</option>
+          </select>
         </div>
 
         <div class="overflow-x-auto w-full">
           <table class="w-full text-left text-xs border-collapse">
             <thead>
-              <tr class="bg-gray-50 border-b border-gray-100 text-gray-400 uppercase tracking-wider font-bold text-[10px]">
-                <th class="p-3.5 w-10">No</th>
-                <th class="p-3.5">NIM</th>
-                <th class="p-3.5">Nama</th>
+              <tr
+                class="bg-gray-50 border-b border-gray-100 text-gray-400 uppercase tracking-wider font-bold text-[10px]"
+              >
+                <th class="p-3.5">NIM/ No.TRIK</th>
+                <th class="p-3.5">Nama &amp; Jurusan</th>
                 <th class="p-3.5">Angkatan</th>
-                <th class="p-3.5 text-center">Hadir</th>
-                <th class="p-3.5 text-center">Izin</th>
-                <th class="p-3.5 text-center">Sakit</th>
-                <th class="p-3.5 text-center">Alpha</th>
-                <th class="p-3.5 text-right">Kehadiran</th>
+                <th class="p-3.5">Divisi (PD)</th>
+                <th class="p-3.5">Tingkat PQ</th>
+                <th class="p-3.5">Status</th>
+                <th class="p-3.5 text-right">Aksi</th>
               </tr>
             </thead>
-            <tbody id="rekap-tbody" class="divide-y divide-gray-100 text-gray-600">
-              <tr><td colspan="9" class="p-8 text-center text-gray-400">Memuat rekap...</td></tr>
+            <tbody
+              id="anggota-tbody"
+              class="divide-y divide-gray-100 text-gray-600"
+            >
+              <tr>
+                <td colspan="7" class="p-8 text-center text-gray-400">
+                  Memuat data anggota...
+                </td>
+              </tr>
             </tbody>
           </table>
         </div>
       </div>
-    </div>
-
-    <!-- ==========================================
-         DAFTAR ANGGOTA & IMPORT CSV PANEL
+      <!-- ==========================================
+         KELOLA PRESTASI PANEL (SUPER ADMIN, HUMAS, PMB)
          ========================================== -->
-    <div id="panel-anggota" class="hidden bg-white border border-gray-100 rounded-2xl shadow-sm overflow-hidden">
-      <div class="p-5 sm:p-6 border-b border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h2 class="text-lg font-bold text-hiqma-navy">Daftar Anggota HIQMA</h2>
-          <p class="text-xs text-gray-400">Kelola data anggota, lintas divisi (8 divisi), dan tingkat PQ 1–6. <span id="anggota-count-label" class="font-semibold text-hiqma-navy"></span></p>
+      <div id="panel-prestasi" class="hidden space-y-5">
+        <div class="bg-white border border-gray-100 rounded-2xl shadow-sm p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <p class="text-[10px] font-bold text-hiqma-gold uppercase tracking-wider">Pengaturan Highlight Beranda</p>
+            <h3 class="text-sm font-bold text-hiqma-navy mt-0.5">Mode 3 Kartu Prestasi di Halaman Beranda</h3>
+            <p id="prestasi-summary-label" class="text-xs text-gray-400 mt-0.5">Memuat statistik prestasi...</p>
+          </div>
+          <div class="inline-flex rounded-xl bg-gray-100 p-1 self-start md:self-auto">
+            <button type="button" id="prestasi-mode-unggulan" onclick="window.AdminPrestasi.setBerandaMode('unggulan')" class="px-3.5 py-2 rounded-lg text-xs font-bold transition-all">
+              ★ Unggulan Pilihan
+            </button>
+            <button type="button" id="prestasi-mode-terbaru" onclick="window.AdminPrestasi.setBerandaMode('terbaru')" class="px-3.5 py-2 rounded-lg text-xs font-bold transition-all">
+              🕒 3 Terbaru
+            </button>
+          </div>
         </div>
-        <div id="anggota-edit-actions" class="flex flex-wrap gap-2">
-          <button type="button" onclick="window.AdminAnggota.downloadTemplate()" class="px-3 py-2 rounded-xl border border-gray-200 hover:border-hiqma-navy text-gray-700 text-xs font-semibold bg-white">
-            Template CSV
-          </button>
-          <button type="button" onclick="window.AdminAnggota.openCsvModal()" class="px-3.5 py-2 rounded-xl bg-hiqma-navy text-white hover:bg-opacity-90 text-xs font-bold">
-            Import CSV
-          </button>
-          <button type="button" onclick="window.AdminAnggota.openAdd()" class="px-4 py-2 rounded-xl bg-hiqma-gold hover:bg-yellow-500 text-hiqma-navy text-xs font-bold shadow-sm">
-            + Tambah Anggota
-          </button>
+
+        <div class="bg-white border border-gray-100 rounded-2xl shadow-sm overflow-hidden">
+          <div class="p-5 sm:p-6 border-b border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h2 class="text-lg font-bold text-hiqma-navy">Daftar Prestasi HIQMA</h2>
+              <p class="text-xs text-gray-400">Kelola prestasi lomba kader HIQMA yang tampil di halaman publik /prestasi &amp; Beranda.</p>
+            </div>
+            <button type="button" onclick="window.AdminPrestasi.openAdd()" class="px-4 py-2 rounded-xl bg-hiqma-gold hover:bg-yellow-500 text-hiqma-navy text-xs font-bold shadow-sm">
+              + Tambah Prestasi
+            </button>
+          </div>
+
+          <div class="p-4 sm:p-5 bg-gray-50/70 border-b border-gray-100 grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <input type="text" id="prestasi-search" placeholder="Cari juara, cabang, event, atau nama peraih..." class="w-full rounded-xl border border-gray-200 px-3.5 py-2 text-xs bg-white focus:outline-none focus:border-hiqma-navy">
+            <select id="prestasi-filter-tingkat" class="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs bg-white">
+              <option value="">Semua Tingkat</option>
+              <option value="Internasional">Internasional</option>
+              <option value="Nasional">Nasional</option>
+              <option value="Jawa-Madura">Jawa-Madura</option>
+              <option value="Jabodetabek">Jabodetabek</option>
+              <option value="Provinsi">Provinsi</option>
+              <option value="Kota">Kota</option>
+              <option value="Mahasiswa">Mahasiswa</option>
+              <option value="Umum">Umum</option>
+            </select>
+            <input type="number" id="prestasi-filter-tahun" min="1988" max="2100" placeholder="Filter tahun (mis. 2025)" class="w-full rounded-xl border border-gray-200 px-3.5 py-2 text-xs bg-white focus:outline-none focus:border-hiqma-navy">
+          </div>
+
+          <div class="overflow-x-auto w-full">
+            <table class="w-full text-left text-xs border-collapse">
+              <thead>
+                <tr class="bg-gray-50 border-b border-gray-100 text-gray-400 uppercase tracking-wider font-bold text-[10px]">
+                  <th class="p-3.5 w-20">Foto</th>
+                  <th class="p-3.5">Juara, Cabang &amp; Peraih</th>
+                  <th class="p-3.5">Event &amp; Tahun</th>
+                  <th class="p-3.5">Tingkat</th>
+                  <th class="p-3.5">Beranda</th>
+                  <th class="p-3.5 text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="prestasi-tbody" class="divide-y divide-gray-100 text-gray-600">
+                <tr><td colspan="6" class="p-8 text-center text-gray-400">Memuat data prestasi...</td></tr>
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
 
-      <div class="p-4 sm:p-5 bg-gray-50/70 border-b border-gray-100 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-        <input type="text" id="anggota-search" placeholder="Cari nama atau NIM..." class="w-full rounded-xl border border-gray-200 px-3.5 py-2 text-xs bg-white focus:outline-none focus:border-hiqma-navy">
-        <select id="anggota-filter-divisi" class="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs bg-white">
-          <option value="">Semua Divisi</option>
-        </select>
-        <select id="anggota-filter-pq" class="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs bg-white">
-          <option value="">Semua Tingkat PQ</option>
-          <option value="1">PQ 1</option>
-          <option value="2">PQ 2</option>
-          <option value="3">PQ 3</option>
-          <option value="4">PQ 4</option>
-          <option value="5">PQ 5</option>
-          <option value="6">PQ 6</option>
-        </select>
-        <select id="anggota-filter-status" class="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs bg-white">
-          <option value="">Semua Status</option>
-          <option value="Cata">Cata</option>
-          <option value="Aktif">Aktif</option>
-          <option value="Alumni">Alumni</option>
-          <option value="Nonaktif">Nonaktif</option>
-        </select>
+       <!-- ==========================================
+         BOOKING TALENT PANEL (SUPER ADMIN, PMB, HUMAS)
+         ========================================== -->
+      <div id="panel-booking" class="hidden space-y-5">
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-white border border-gray-100 p-4 rounded-2xl shadow-sm">
+            <p class="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Total Pesanan</p>
+            <p id="booking-stat-total" class="text-2xl font-extrabold text-hiqma-navy mt-1">0</p>
+          </div>
+          <div class="bg-white border border-gray-100 p-4 rounded-2xl shadow-sm">
+            <p class="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Menunggu</p>
+            <p id="booking-stat-menunggu" class="text-2xl font-extrabold text-amber-600 mt-1">0</p>
+          </div>
+          <div class="bg-white border border-gray-100 p-4 rounded-2xl shadow-sm">
+            <p class="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Diproses / Diterima</p>
+            <p id="booking-stat-aktif" class="text-2xl font-extrabold text-blue-600 mt-1">0</p>
+          </div>
+          <div class="bg-white border border-gray-100 p-4 rounded-2xl shadow-sm">
+            <p class="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Selesai</p>
+            <p id="booking-stat-selesai" class="text-2xl font-extrabold text-green-600 mt-1">0</p>
+          </div>
+        </div>
+
+        <div class="bg-white border border-gray-100 rounded-2xl shadow-sm overflow-hidden">
+          <div class="p-5 sm:p-6 border-b border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h2 class="text-lg font-bold text-hiqma-navy">Manajemen Booking Talent</h2>
+              <p class="text-xs text-gray-400">Kelola permintaan tampil dari formulir Booking Talent publik.</p>
+            </div>
+            <button type="button" onclick="window.AdminBooking.exportCsv()" class="px-4 py-2 rounded-xl border border-gray-200 hover:border-hiqma-navy text-hiqma-navy text-xs font-bold bg-white shadow-sm">
+              Export CSV
+            </button>
+          </div>
+
+          <div class="p-4 sm:p-5 bg-gray-50/70 border-b border-gray-100 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <input type="text" id="booking-search" placeholder="Cari no booking, pemohon, acara..." class="w-full rounded-xl border border-gray-200 px-3.5 py-2 text-xs bg-white focus:outline-none focus:border-hiqma-navy">
+            <select id="booking-filter-status" class="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs bg-white">
+              <option value="">Semua Status</option>
+              <option value="Menunggu">Menunggu</option>
+              <option value="Diproses">Diproses</option>
+              <option value="Diterima">Diterima</option>
+              <option value="Selesai">Selesai</option>
+              <option value="Ditolak">Ditolak</option>
+            </select>
+            <input type="date" id="booking-filter-dari" title="Tanggal acara dari" class="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs bg-white">
+            <input type="date" id="booking-filter-sampai" title="Tanggal acara sampai" class="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs bg-white">
+          </div>
+
+          <div class="overflow-x-auto w-full">
+            <table class="w-full text-left text-xs border-collapse">
+              <thead>
+                <tr class="bg-gray-50 border-b border-gray-100 text-gray-400 uppercase tracking-wider font-bold text-[10px]">
+                  <th class="p-3.5">No. Booking</th>
+                  <th class="p-3.5">Pemohon &amp; Instansi</th>
+                  <th class="p-3.5">Acara &amp; Tanggal</th>
+                  <th class="p-3.5">Layanan Talent</th>
+                  <th class="p-3.5">Status</th>
+                  <th class="p-3.5 text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="booking-tbody" class="divide-y divide-gray-100 text-gray-600">
+                <tr><td colspan="6" class="p-8 text-center text-gray-400">Memuat data booking talent...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
       </div>
 
-      <div class="overflow-x-auto w-full">
-        <table class="w-full text-left text-xs border-collapse">
-          <thead>
-            <tr class="bg-gray-50 border-b border-gray-100 text-gray-400 uppercase tracking-wider font-bold text-[10px]">
-              <th class="p-3.5">NIM</th>
-              <th class="p-3.5">Nama &amp; Jurusan</th>
-              <th class="p-3.5">Angkatan</th>
-              <th class="p-3.5">Divisi (PD)</th>
-              <th class="p-3.5">Tingkat PQ</th>
-              <th class="p-3.5">Status</th>
-              <th class="p-3.5 text-right">Aksi</th>
-            </tr>
-          </thead>
-          <tbody id="anggota-tbody" class="divide-y divide-gray-100 text-gray-600">
-            <tr><td colspan="7" class="p-8 text-center text-gray-400">Memuat data anggota...</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-
-    <!-- ==========================================
+      <!-- ==========================================
          AKUN PENGURUS PANEL (KHUSUS SUPER ADMIN)
          ========================================== -->
-    <div id="panel-users" class="hidden bg-white border border-gray-100 rounded-2xl shadow-sm overflow-hidden">
-      <div class="p-5 sm:p-6 border-b border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h2 class="text-lg font-bold text-hiqma-navy">Kelola Akun Pengurus</h2>
-          <p class="text-xs text-gray-400">Atur akun Humas, DPK, PMB, dan Koordinator 8 Divisi beserta reset password.</p>
+      <div
+        id="panel-users"
+        class="hidden bg-white border border-gray-100 rounded-2xl shadow-sm overflow-hidden"
+      >
+        <div
+          class="p-5 sm:p-6 border-b border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+        >
+          <div>
+            <h2 class="text-lg font-bold text-hiqma-navy">
+              Kelola Akun Pengurus
+            </h2>
+            <p class="text-xs text-gray-400">
+              Atur akun Humas, DPK, PMB, dan Koordinator 8 Divisi beserta reset
+              password.
+            </p>
+          </div>
+          <button
+            type="button"
+            onclick="window.AdminUsers.openModal()"
+            class="bg-hiqma-gold hover:bg-yellow-500 text-hiqma-navy font-bold px-4 py-2.5 rounded-xl text-xs shadow-sm"
+          >
+            + Tambah Akun Pengurus
+          </button>
         </div>
-        <button type="button" onclick="window.AdminUsers.openModal()" class="bg-hiqma-gold hover:bg-yellow-500 text-hiqma-navy font-bold px-4 py-2.5 rounded-xl text-xs shadow-sm">
-          + Tambah Akun Pengurus
-        </button>
+
+        <div class="overflow-x-auto w-full">
+          <table class="w-full text-left text-xs border-collapse">
+            <thead>
+              <tr
+                class="bg-gray-50 border-b border-gray-100 text-gray-400 uppercase tracking-wider font-bold text-[10px]"
+              >
+                <th class="p-3.5">Nama</th>
+                <th class="p-3.5">Email</th>
+                <th class="p-3.5">Role / Scope</th>
+                <th class="p-3.5">Dibuat</th>
+                <th class="p-3.5 text-right">Aksi</th>
+              </tr>
+            </thead>
+            <tbody
+              id="users-tbody"
+              class="divide-y divide-gray-100 text-gray-600"
+            >
+              <tr>
+                <td colspan="5" class="p-8 text-center text-gray-400">
+                  Memuat daftar akun...
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </div>
+    </main>
 
-      <div class="overflow-x-auto w-full">
-        <table class="w-full text-left text-xs border-collapse">
-          <thead>
-            <tr class="bg-gray-50 border-b border-gray-100 text-gray-400 uppercase tracking-wider font-bold text-[10px]">
-              <th class="p-3.5">Nama</th>
-              <th class="p-3.5">Email</th>
-              <th class="p-3.5">Role / Scope</th>
-              <th class="p-3.5">Dibuat</th>
-              <th class="p-3.5 text-right">Aksi</th>
-            </tr>
-          </thead>
-          <tbody id="users-tbody" class="divide-y divide-gray-100 text-gray-600">
-            <tr><td colspan="5" class="p-8 text-center text-gray-400">Memuat daftar akun...</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-
-  </main>
-
-  <!-- ==========================================
+    <!-- ==========================================
        MODAL FORM (Tulis / Edit Publikasi)
        ========================================== -->
-  <div id="modal-container" class="fixed inset-0 bg-hiqma-navy/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
-    <div class="bg-white border border-gray-100 rounded-3xl w-full max-w-4xl max-h-[90vh] overflow-y-auto shadow-2xl flex flex-col">
-      
-      <!-- Modal Header -->
-      <div class="p-6 border-b border-gray-100 flex items-center justify-between sticky top-0 bg-white z-10">
-        <div>
-          <h3 id="modal-title" class="text-base font-extrabold text-hiqma-navy">Tulis Publikasi Baru</h3>
-          <p class="text-[11px] text-gray-400">Konten tulisan PR otomatis diformat dan disimpan ke database.</p>
-        </div>
-        <button onclick="closeModal()" class="text-gray-400 hover:text-hiqma-navy transition-colors">
-          <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-          </svg>
-        </button>
-      </div>
-
-      <!-- Modal Body (Form) -->
-      <form id="publication-form" class="p-6 space-y-5 flex-grow" enctype="multipart/form-data">
-        <input type="hidden" id="edit-id">
-
-        <!-- Title field -->
-        <div class="space-y-1">
-          <label for="judul" class="text-xs font-bold text-gray-700">Judul Publikasi</label>
-          <input type="text" id="judul" required placeholder="Contoh: Kegiatan Haflah Tilawah HIQMA"
-            class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-xs focus:outline-none focus:border-hiqma-navy bg-gray-50 transition-colors">
-        </div>
-
-        <!-- Meta fields: Category & Status & Thumbnail -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
-          <!-- Category -->
-          <div class="space-y-1">
-            <label for="kategori" class="text-xs font-bold text-gray-700">Kategori</label>
-            <select id="kategori" required class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-xs focus:outline-none focus:border-hiqma-navy bg-gray-50 transition-colors">
-              <option value="Berita">Berita</option>
-              <option value="Artikel">Artikel</option>
-              <option value="Pengumuman">Pengumuman</option>
-            </select>
+    <div
+      id="modal-container"
+      class="fixed inset-0 bg-hiqma-navy/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden"
+    >
+      <div
+        class="bg-white border border-gray-100 rounded-3xl w-full max-w-4xl max-h-[90vh] overflow-y-auto shadow-2xl flex flex-col"
+      >
+        <!-- Modal Header -->
+        <div
+          class="p-6 border-b border-gray-100 flex items-center justify-between sticky top-0 bg-white z-10"
+        >
+          <div>
+            <h3
+              id="modal-title"
+              class="text-base font-extrabold text-hiqma-navy"
+            >
+              Tulis Publikasi Baru
+            </h3>
+            <p class="text-[11px] text-gray-400">
+              Konten tulisan PR otomatis diformat dan disimpan ke database.
+            </p>
           </div>
-          <!-- Status -->
+          <button
+            onclick="closeModal()"
+            class="text-gray-400 hover:text-hiqma-navy transition-colors"
+          >
+            <svg
+              class="h-6 w-6"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M6 18L18 6M6 6l12 12"
+              />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Modal Body (Form) -->
+        <form
+          id="publication-form"
+          class="p-6 space-y-5 flex-grow"
+          enctype="multipart/form-data"
+        >
+          <input type="hidden" id="edit-id" />
+
+          <!-- Title field -->
           <div class="space-y-1">
-            <label for="status" class="text-xs font-bold text-gray-700">Status Terbit</label>
-            <select id="status" required class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-xs focus:outline-none focus:border-hiqma-navy bg-gray-50 transition-colors">
-              <option value="Published">Terbitkan (Published)</option>
-              <option value="Draft">Simpan Draf (Draft)</option>
-            </select>
+            <label for="judul" class="text-xs font-bold text-gray-700"
+              >Judul Publikasi</label
+            >
+            <input
+              type="text"
+              id="judul"
+              required
+              placeholder="Contoh: Kegiatan Haflah Tilawah HIQMA"
+              class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-xs focus:outline-none focus:border-hiqma-navy bg-gray-50 transition-colors"
+            />
           </div>
-          <!-- Image Upload -->
-          <div class="space-y-1">
-            <label for="thumbnail" class="text-xs font-bold text-gray-700">Gambar Cover (Max 5MB)</label>
-            <input type="file" id="thumbnail" accept="image/*" class="w-full text-xs text-gray-400 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-hiqma-navy/5 file:text-hiqma-navy hover:file:bg-hiqma-navy/10 transition-all cursor-pointer">
-            <div id="image-preview-container" class="hidden mt-2 border border-gray-100 rounded-xl overflow-hidden h-20 w-32 bg-gray-50">
-              <img id="image-preview" src="#" alt="Preview" class="h-full w-full object-cover">
+
+          <!-- Meta fields: Category & Status & Thumbnail -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <!-- Category -->
+            <div class="space-y-1">
+              <label for="kategori" class="text-xs font-bold text-gray-700"
+                >Kategori</label
+              >
+              <select
+                id="kategori"
+                required
+                class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-xs focus:outline-none focus:border-hiqma-navy bg-gray-50 transition-colors"
+              >
+                <option value="Berita">Berita</option>
+                <option value="Artikel">Artikel</option>
+                <option value="Pengumuman">Pengumuman</option>
+              </select>
+            </div>
+            <!-- Status -->
+            <div class="space-y-1">
+              <label for="status" class="text-xs font-bold text-gray-700"
+                >Status Terbit</label
+              >
+              <select
+                id="status"
+                required
+                class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-xs focus:outline-none focus:border-hiqma-navy bg-gray-50 transition-colors"
+              >
+                <option value="Published">Terbitkan (Published)</option>
+                <option value="Draft">Simpan Draf (Draft)</option>
+              </select>
+            </div>
+            <!-- Image Upload -->
+            <div class="space-y-1">
+              <label for="thumbnail" class="text-xs font-bold text-gray-700"
+                >Gambar Cover (Max 5MB)</label
+              >
+              <input
+                type="file"
+                id="thumbnail"
+                accept="image/*"
+                class="w-full text-xs text-gray-400 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-hiqma-navy/5 file:text-hiqma-navy hover:file:bg-hiqma-navy/10 transition-all cursor-pointer"
+              />
+              <div
+                id="image-preview-container"
+                class="hidden mt-2 border border-gray-100 rounded-xl overflow-hidden h-20 w-32 bg-gray-50"
+              >
+                <img
+                  id="image-preview"
+                  src="#"
+                  alt="Preview"
+                  class="h-full w-full object-cover"
+                />
+              </div>
             </div>
           </div>
-        </div>
 
-        <!-- Rich Text Content Editor -->
-        <div class="space-y-1">
-          <label class="text-xs font-bold text-gray-700">Isi Konten Artikel</label>
-          <div id="editor-container" class="bg-gray-50">
-            <!-- Quill editor -->
+          <!-- Rich Text Content Editor -->
+          <div class="space-y-1">
+            <label class="text-xs font-bold text-gray-700"
+              >Isi Konten Artikel</label
+            >
+            <div id="editor-container" class="bg-gray-50">
+              <!-- Quill editor -->
+            </div>
           </div>
-        </div>
 
-        <!-- Submit actions -->
-        <div class="flex justify-end gap-3 pt-4 border-t border-gray-100">
-          <button type="button" onclick="closeModal()" class="px-4 py-2.5 rounded-xl border border-gray-200 text-gray-600 text-xs font-semibold hover:bg-gray-50 transition-colors">Batal</button>
-          <button type="submit" id="modal-submit-btn" class="px-5 py-2.5 rounded-xl bg-hiqma-navy text-white text-xs font-bold hover:bg-opacity-90 transition-all shadow-sm">Simpan Publikasi</button>
-        </div>
-
-      </form>
-
+          <!-- Submit actions -->
+          <div class="flex justify-end gap-3 pt-4 border-t border-gray-100">
+            <button
+              type="button"
+              onclick="closeModal()"
+              class="px-4 py-2.5 rounded-xl border border-gray-200 text-gray-600 text-xs font-semibold hover:bg-gray-50 transition-colors"
+            >
+              Batal
+            </button>
+            <button
+              type="submit"
+              id="modal-submit-btn"
+              class="px-5 py-2.5 rounded-xl bg-hiqma-navy text-white text-xs font-bold hover:bg-opacity-90 transition-all shadow-sm"
+            >
+              Simpan Publikasi
+            </button>
+          </div>
+        </form>
+      </div>
     </div>
-  </div>
 
-  <!-- ==========================================
+    <!-- ==========================================
        MODAL FORM (Tambah/Edit Galeri)
        ========================================== -->
-  <div id="gallery-modal-container" class="fixed inset-0 bg-hiqma-navy/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
-    <div class="bg-white border border-gray-100 rounded-3xl w-full max-w-lg overflow-y-auto shadow-2xl flex flex-col">
-      
-      <!-- Modal Header -->
-      <div class="p-6 border-b border-gray-100 flex items-center justify-between sticky top-0 bg-white z-10">
-        <div>
-          <h3 id="gallery-modal-title" class="text-base font-extrabold text-hiqma-navy">Tambah Dokumentasi Baru</h3>
-          <p class="text-[11px] text-gray-400">Simpan dokumentasi foto atau video kegiatan ke galeri publik.</p>
+    <div
+      id="gallery-modal-container"
+      class="fixed inset-0 bg-hiqma-navy/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden"
+    >
+      <div
+        class="bg-white border border-gray-100 rounded-3xl w-full max-w-lg overflow-y-auto shadow-2xl flex flex-col"
+      >
+        <!-- Modal Header -->
+        <div
+          class="p-6 border-b border-gray-100 flex items-center justify-between sticky top-0 bg-white z-10"
+        >
+          <div>
+            <h3
+              id="gallery-modal-title"
+              class="text-base font-extrabold text-hiqma-navy"
+            >
+              Tambah Dokumentasi Baru
+            </h3>
+            <p class="text-[11px] text-gray-400">
+              Simpan dokumentasi foto atau video kegiatan ke galeri publik.
+            </p>
+          </div>
+          <button
+            onclick="closeGalleryModal()"
+            class="text-gray-400 hover:text-hiqma-navy transition-colors"
+          >
+            <svg
+              class="h-6 w-6"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M6 18L18 6M6 6l12 12"
+              />
+            </svg>
+          </button>
         </div>
-        <button onclick="closeGalleryModal()" class="text-gray-400 hover:text-hiqma-navy transition-colors">
-          <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-          </svg>
-        </button>
+
+        <!-- Modal Body (Form) -->
+        <form id="gallery-form" class="p-6 space-y-5 flex-grow">
+          <!-- Nama Kegiatan field -->
+          <div class="space-y-1">
+            <label for="galeri-nama" class="text-xs font-bold text-gray-700"
+              >Nama Kegiatan</label
+            >
+            <input
+              type="text"
+              id="galeri-nama"
+              required
+              placeholder="Contoh: Halal Bihalal Keluarga Besar HIQMA 2026"
+              class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-xs focus:outline-none focus:border-hiqma-navy bg-gray-50 transition-colors"
+            />
+          </div>
+
+          <!-- Tanggal & Tipe -->
+          <div class="grid grid-cols-2 gap-4">
+            <div class="space-y-1">
+              <label for="galeri-tgl" class="text-xs font-bold text-gray-700"
+                >Tanggal Kegiatan</label
+              >
+              <input
+                type="date"
+                id="galeri-tgl"
+                required
+                class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-xs focus:outline-none focus:border-hiqma-navy bg-gray-50 transition-colors"
+              />
+            </div>
+            <div class="space-y-1">
+              <label for="galeri-tipe" class="text-xs font-bold text-gray-700"
+                >Tipe Media</label
+              >
+              <select
+                id="galeri-tipe"
+                required
+                onchange="handleGalleryTipeChange()"
+                class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-xs focus:outline-none focus:border-hiqma-navy bg-gray-50 transition-colors"
+              >
+                <option value="Foto">Foto (Upload Gambar)</option>
+                <option value="Video">Video (Link YouTube/Video)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Media input: Image upload vs Video Link -->
+          <div id="galeri-foto-container" class="space-y-1">
+            <label for="galeri-file" class="text-xs font-bold text-gray-700"
+              >File Foto (Max 5MB)</label
+            >
+            <input
+              type="file"
+              id="galeri-file"
+              accept="image/*"
+              class="w-full text-xs text-gray-400 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-hiqma-navy/5 file:text-hiqma-navy hover:file:bg-hiqma-navy/10 transition-all cursor-pointer"
+            />
+            <div
+              id="galeri-preview-container"
+              class="hidden mt-2 border border-gray-100 rounded-xl overflow-hidden h-20 w-32 bg-gray-50"
+            >
+              <img
+                id="galeri-preview"
+                src="#"
+                alt="Preview"
+                class="h-full w-full object-cover"
+              />
+            </div>
+          </div>
+
+          <div id="galeri-video-container" class="space-y-1 hidden">
+            <label
+              for="galeri-video-url"
+              class="text-xs font-bold text-gray-700"
+              >Tautan Video (YouTube / Tautan Langsung)</label
+            >
+            <input
+              type="url"
+              id="galeri-video-url"
+              placeholder="Contoh: https://www.youtube.com/watch?v=..."
+              class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-xs focus:outline-none focus:border-hiqma-navy bg-gray-50 transition-colors"
+            />
+          </div>
+
+          <!-- Keterangan -->
+          <div class="space-y-1">
+            <label
+              for="galeri-keterangan"
+              class="text-xs font-bold text-gray-700"
+              >Keterangan Singkat</label
+            >
+            <textarea
+              id="galeri-keterangan"
+              rows="3"
+              placeholder="Jelaskan mengenai momen di foto/video ini..."
+              class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-xs focus:outline-none focus:border-hiqma-navy bg-gray-50 transition-colors resize-none"
+            ></textarea>
+          </div>
+
+          <!-- Submit actions -->
+          <div class="flex justify-end gap-3 pt-4 border-t border-gray-100">
+            <button
+              type="button"
+              onclick="closeGalleryModal()"
+              class="px-4 py-2.5 rounded-xl border border-gray-200 text-gray-600 text-xs font-semibold hover:bg-gray-50 transition-colors"
+            >
+              Batal
+            </button>
+            <button
+              type="submit"
+              id="gallery-submit-btn"
+              class="px-5 py-2.5 rounded-xl bg-hiqma-navy text-white text-xs font-bold hover:bg-opacity-90 transition-all shadow-sm"
+            >
+              Simpan Dokumentasi
+            </button>
+          </div>
+        </form>
       </div>
-
-      <!-- Modal Body (Form) -->
-      <form id="gallery-form" class="p-6 space-y-5 flex-grow">
-        <!-- Nama Kegiatan field -->
-        <div class="space-y-1">
-          <label for="galeri-nama" class="text-xs font-bold text-gray-700">Nama Kegiatan</label>
-          <input type="text" id="galeri-nama" required placeholder="Contoh: Halal Bihalal Keluarga Besar HIQMA 2026"
-            class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-xs focus:outline-none focus:border-hiqma-navy bg-gray-50 transition-colors">
-        </div>
-
-        <!-- Tanggal & Tipe -->
-        <div class="grid grid-cols-2 gap-4">
-          <div class="space-y-1">
-            <label for="galeri-tgl" class="text-xs font-bold text-gray-700">Tanggal Kegiatan</label>
-            <input type="date" id="galeri-tgl" required
-              class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-xs focus:outline-none focus:border-hiqma-navy bg-gray-50 transition-colors">
-          </div>
-          <div class="space-y-1">
-            <label for="galeri-tipe" class="text-xs font-bold text-gray-700">Tipe Media</label>
-            <select id="galeri-tipe" required onchange="handleGalleryTipeChange()"
-              class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-xs focus:outline-none focus:border-hiqma-navy bg-gray-50 transition-colors">
-              <option value="Foto">Foto (Upload Gambar)</option>
-              <option value="Video">Video (Link YouTube/Video)</option>
-            </select>
-          </div>
-        </div>
-
-        <!-- Media input: Image upload vs Video Link -->
-        <div id="galeri-foto-container" class="space-y-1">
-          <label for="galeri-file" class="text-xs font-bold text-gray-700">File Foto (Max 5MB)</label>
-          <input type="file" id="galeri-file" accept="image/*"
-            class="w-full text-xs text-gray-400 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-hiqma-navy/5 file:text-hiqma-navy hover:file:bg-hiqma-navy/10 transition-all cursor-pointer">
-          <div id="galeri-preview-container" class="hidden mt-2 border border-gray-100 rounded-xl overflow-hidden h-20 w-32 bg-gray-50">
-            <img id="galeri-preview" src="#" alt="Preview" class="h-full w-full object-cover">
-          </div>
-        </div>
-
-        <div id="galeri-video-container" class="space-y-1 hidden">
-          <label for="galeri-video-url" class="text-xs font-bold text-gray-700">Tautan Video (YouTube / Tautan Langsung)</label>
-          <input type="url" id="galeri-video-url" placeholder="Contoh: https://www.youtube.com/watch?v=..."
-            class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-xs focus:outline-none focus:border-hiqma-navy bg-gray-50 transition-colors">
-        </div>
-
-        <!-- Keterangan -->
-        <div class="space-y-1">
-          <label for="galeri-keterangan" class="text-xs font-bold text-gray-700">Keterangan Singkat</label>
-          <textarea id="galeri-keterangan" rows="3" placeholder="Jelaskan mengenai momen di foto/video ini..."
-            class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-xs focus:outline-none focus:border-hiqma-navy bg-gray-50 transition-colors resize-none"></textarea>
-        </div>
-
-        <!-- Submit actions -->
-        <div class="flex justify-end gap-3 pt-4 border-t border-gray-100">
-          <button type="button" onclick="closeGalleryModal()" class="px-4 py-2.5 rounded-xl border border-gray-200 text-gray-600 text-xs font-semibold hover:bg-gray-50 transition-colors">Batal</button>
-          <button type="submit" id="gallery-submit-btn" class="px-5 py-2.5 rounded-xl bg-hiqma-navy text-white text-xs font-bold hover:bg-opacity-90 transition-all shadow-sm">Simpan Dokumentasi</button>
-        </div>
-      </form>
     </div>
-  </div>
 
-  <!-- MODAL: TAMBAH / EDIT ANGGOTA -->
-  <div id="anggota-modal" class="fixed inset-0 bg-hiqma-navy/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
-    <div class="bg-white rounded-3xl w-full max-w-2xl max-h-[90vh] overflow-y-auto shadow-2xl">
-      <div class="p-5 border-b border-gray-100 flex items-center justify-between sticky top-0 bg-white">
-        <h3 id="anggota-modal-title" class="text-base font-extrabold text-hiqma-navy">Tambah Anggota Baru</h3>
-        <button type="button" onclick="window.AdminAnggota.closeModal()" class="text-gray-400 hover:text-gray-700 font-bold text-lg px-2">&times;</button>
-      </div>
-      <form id="anggota-form" class="p-5 space-y-4">
-        <input type="hidden" id="anggota-edit-id">
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+    <!-- MODAL: TAMBAH / EDIT ANGGOTA -->
+    <div
+      id="anggota-modal"
+      class="fixed inset-0 bg-hiqma-navy/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden"
+    >
+      <div
+        class="bg-white rounded-3xl w-full max-w-2xl max-h-[90vh] overflow-y-auto shadow-2xl"
+      >
+        <div
+          class="p-5 border-b border-gray-100 flex items-center justify-between sticky top-0 bg-white"
+        >
+          <h3
+            id="anggota-modal-title"
+            class="text-base font-extrabold text-hiqma-navy"
+          >
+            Tambah Anggota Baru
+          </h3>
+          <button
+            type="button"
+            onclick="window.AdminAnggota.closeModal()"
+            class="text-gray-400 hover:text-gray-700 font-bold text-lg px-2"
+          >
+            &times;
+          </button>
+        </div>
+        <form id="anggota-form" class="p-5 space-y-4">
+          <input type="hidden" id="anggota-edit-id" />
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label for="anggota-nama" class="text-xs font-bold text-gray-700 block mb-1">Nama Lengkap *</label>
             <input type="text" id="anggota-nama" required class="w-full border border-gray-200 rounded-xl px-3.5 py-2.5 text-xs bg-gray-50 focus:outline-none focus:border-hiqma-navy">
@@ -670,7 +1453,19 @@
             <input type="text" id="anggota-nim" required class="w-full border border-gray-200 rounded-xl px-3.5 py-2.5 text-xs bg-gray-50 focus:outline-none focus:border-hiqma-navy">
           </div>
           <div>
-            <label for="anggota-jurusan" class="text-xs font-bold text-gray-700 block mb-1">Jurusan</label>
+            <label for="anggota-no-trik" class="text-xs font-bold text-gray-700 block mb-1">No. TRIK (opsional)</label>
+            <input type="text" id="anggota-no-trik" placeholder="Contoh: HQ.26.39.001" class="w-full border border-gray-200 rounded-xl px-3.5 py-2.5 text-xs bg-gray-50 focus:outline-none focus:border-hiqma-navy">
+          </div>
+          <div>
+            <label for="anggota-no-wa" class="text-xs font-bold text-gray-700 block mb-1">No. WhatsApp (opsional)</label>
+            <input type="text" id="anggota-no-wa" placeholder="Contoh: 081234567890" class="w-full border border-gray-200 rounded-xl px-3.5 py-2.5 text-xs bg-gray-50 focus:outline-none focus:border-hiqma-navy">
+          </div>
+          <div>
+            <label for="anggota-fakultas" class="text-xs font-bold text-gray-700 block mb-1">Fakultas (opsional)</label>
+            <input type="text" id="anggota-fakultas" placeholder="Contoh: Ushuluddin" class="w-full border border-gray-200 rounded-xl px-3.5 py-2.5 text-xs bg-gray-50 focus:outline-none focus:border-hiqma-navy">
+          </div>
+          <div>
+            <label for="anggota-jurusan" class="text-xs font-bold text-gray-700 block mb-1">Program Studi / Jurusan</label>
             <input type="text" id="anggota-jurusan" class="w-full border border-gray-200 rounded-xl px-3.5 py-2.5 text-xs bg-gray-50 focus:outline-none focus:border-hiqma-navy">
           </div>
           <div>
@@ -686,7 +1481,7 @@
               <option value="Nonaktif">Nonaktif</option>
             </select>
           </div>
-          <div>
+          <div class="sm:col-span-2">
             <label for="anggota-pq" class="text-xs font-bold text-gray-700 block mb-1">Tingkat PQ</label>
             <select id="anggota-pq" class="w-full border border-gray-200 rounded-xl px-3.5 py-2.5 text-xs bg-gray-50">
               <option value="">Tidak / Sudah Lulus PQ</option>
@@ -699,30 +1494,83 @@
             </select>
           </div>
         </div>
-        <div>
-          <label class="text-xs font-bold text-gray-700 block mb-2">Divisi Diikuti (boleh pilih lebih dari 1 untuk lintas divisi)</label>
-          <div id="anggota-divisi-checkboxes" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
-        </div>
-        <div class="flex justify-end gap-3 pt-4 border-t border-gray-100">
-          <button type="button" onclick="window.AdminAnggota.closeModal()" class="px-4 py-2 rounded-xl border border-gray-200 text-xs font-semibold text-gray-600">Batal</button>
-          <button type="submit" id="anggota-submit-btn" class="px-5 py-2 rounded-xl bg-hiqma-navy text-white text-xs font-bold">Simpan Anggota</button>
-        </div>
-      </form>
+          <div>
+            <label class="text-xs font-bold text-gray-700 block mb-2"
+              >Divisi Diikuti (boleh pilih lebih dari 1 untuk lintas
+              divisi)</label
+            >
+            <div
+              id="anggota-divisi-checkboxes"
+              class="grid grid-cols-2 sm:grid-cols-4 gap-2"
+            ></div>
+          </div>
+          <div class="flex justify-end gap-3 pt-4 border-t border-gray-100">
+            <button
+              type="button"
+              onclick="window.AdminAnggota.closeModal()"
+              class="px-4 py-2 rounded-xl border border-gray-200 text-xs font-semibold text-gray-600"
+            >
+              Batal
+            </button>
+            <button
+              type="submit"
+              id="anggota-submit-btn"
+              class="px-5 py-2 rounded-xl bg-hiqma-navy text-white text-xs font-bold"
+            >
+              Simpan Anggota
+            </button>
+          </div>
+        </form>
+      </div>
     </div>
-  </div>
 
-  <!-- MODAL: IMPORT CSV ANGGOTA -->
-  <div id="csv-import-modal" class="fixed inset-0 bg-hiqma-navy/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+    <!-- MODAL: IMPORT CSV ANGGOTA -->
+    <div id="csv-import-modal" class="fixed inset-0 bg-hiqma-navy/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
     <div class="bg-white rounded-3xl w-full max-w-2xl max-h-[90vh] overflow-y-auto shadow-2xl">
-      <div class="p-5 border-b border-gray-100 flex items-center justify-between sticky top-0 bg-white">
-        <h3 class="text-base font-extrabold text-hiqma-navy">Import Daftar Anggota (CSV)</h3>
+      <div class="p-5 border-b border-gray-100 flex items-center justify-between sticky top-0 bg-white z-10">
+        <h3 class="text-base font-extrabold text-hiqma-navy">Import Daftar Anggota (Excel .xlsx / CSV)</h3>
         <button type="button" onclick="window.AdminAnggota.closeCsvModal()" class="text-gray-400 hover:text-gray-700 font-bold text-lg px-2">&times;</button>
       </div>
       <div class="p-5 space-y-4">
         <p class="text-xs text-gray-600 leading-relaxed">
-          Gunakan kolom: <code class="bg-gray-100 px-1.5 py-0.5 rounded">nama,nim,jurusan,angkatan,status,tingkat_pq,divisi</code>. Untuk anggota lintas divisi, pisahkan nama divisi dengan titik koma (<code class="bg-gray-100 px-1 rounded">;</code>), misalnya <code class="bg-gray-100 px-1 rounded">Tilawah;Syarhil Qur'an</code>. Jika NIM sudah ada di database, datanya otomatis diperbarui.
+          Unggah file <strong>.xlsx</strong> (seperti database per angkatan HIQMA, otomatis membaca sheet <code class="bg-gray-100 px-1 rounded">DATA BASE</code>) atau <strong>.csv</strong>. Hanya data operasional inti yang disimpan (Nama, No. TRIK, NIM, Fakultas, Prodi, No. WA, Divisi, Angkatan, PQ, Status); kolom arsip lain otomatis diabaikan demi privasi.
         </p>
-        <input type="file" id="csv-file-input" accept=".csv,text/csv" class="w-full text-xs text-gray-600 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:bg-hiqma-navy file:text-white file:font-bold">
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 p-3.5 rounded-2xl bg-gray-50 border border-gray-200">
+          <div>
+            <label for="csv-default-angkatan" class="text-[10px] font-bold text-gray-500 uppercase block mb-1">Default Angkatan</label>
+            <input type="number" id="csv-default-angkatan" min="1988" max="2100" placeholder="Auto dari No. TRIK" class="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs bg-white">
+          </div>
+          <div>
+            <label for="csv-default-status" class="text-[10px] font-bold text-gray-500 uppercase block mb-1">Default Status</label>
+            <select id="csv-default-status" class="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs bg-white">
+              <option value="Aktif">Aktif</option>
+              <option value="Cata">Cata</option>
+              <option value="Alumni">Alumni</option>
+              <option value="Nonaktif">Nonaktif</option>
+            </select>
+          </div>
+          <div>
+            <label for="csv-default-pq" class="text-[10px] font-bold text-gray-500 uppercase block mb-1">Default Tingkat PQ</label>
+            <select id="csv-default-pq" class="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs bg-white">
+              <option value="">Kosongkan</option>
+              <option value="1">PQ 1</option>
+              <option value="2">PQ 2</option>
+              <option value="3">PQ 3</option>
+              <option value="4">PQ 4</option>
+              <option value="5">PQ 5</option>
+              <option value="6">PQ 6</option>
+            </select>
+          </div>
+        </div>
+
+        <input type="file" id="csv-file-input" accept=".xlsx,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" class="w-full text-xs text-gray-600 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:bg-hiqma-navy file:text-white file:font-bold">
+
+        <div id="csv-sheet-wrap" class="hidden">
+          <label for="csv-sheet-select" class="text-[10px] font-bold text-gray-500 uppercase block mb-1">Lembar Kerja (Sheet Excel)</label>
+          <select id="csv-sheet-select" class="w-full sm:w-72 rounded-xl border border-gray-200 px-3 py-2 text-xs bg-white"></select>
+        </div>
+
         <div id="csv-preview-box" class="p-4 rounded-2xl bg-gray-50 border border-gray-200"></div>
         <div class="flex justify-end gap-3 pt-2 border-t border-gray-100">
           <button type="button" onclick="window.AdminAnggota.closeCsvModal()" class="px-4 py-2 rounded-xl border border-gray-200 text-xs font-semibold text-gray-600">Batal</button>
@@ -732,206 +1580,497 @@
     </div>
   </div>
 
-  <!-- MODAL: BUAT PERTEMUAN BARU -->
-  <div id="pertemuan-modal" class="fixed inset-0 bg-hiqma-navy/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
-    <div class="bg-white rounded-3xl w-full max-w-lg max-h-[90vh] overflow-y-auto shadow-2xl">
-      <div class="p-5 border-b border-gray-100 flex items-center justify-between">
-        <h3 class="text-base font-extrabold text-hiqma-navy">Buat Pertemuan Pendidikan</h3>
-        <button type="button" onclick="window.AdminAbsensi.closeCreateModal()" class="text-gray-400 hover:text-gray-700 font-bold text-lg px-2">&times;</button>
-      </div>
-      <form id="pertemuan-form" class="p-5 space-y-4">
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <label for="pertemuan-jenis" class="text-xs font-bold text-gray-700 block mb-1">Jenis Pendidikan *</label>
-            <select id="pertemuan-jenis" class="w-full border border-gray-200 rounded-xl px-3.5 py-2.5 text-xs bg-gray-50">
-              <option value="PD">Pendidikan Divisi (PD)</option>
-              <option value="PQ">Pendidikan Al-Qur'an (PQ)</option>
+    <!-- MODAL: BUAT PERTEMUAN BARU -->
+    <div
+      id="pertemuan-modal"
+      class="fixed inset-0 bg-hiqma-navy/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden"
+    >
+      <div
+        class="bg-white rounded-3xl w-full max-w-lg max-h-[90vh] overflow-y-auto shadow-2xl"
+      >
+        <div
+          class="p-5 border-b border-gray-100 flex items-center justify-between"
+        >
+          <h3 class="text-base font-extrabold text-hiqma-navy">
+            Buat Pertemuan Pendidikan
+          </h3>
+          <button
+            type="button"
+            onclick="window.AdminAbsensi.closeCreateModal()"
+            class="text-gray-400 hover:text-gray-700 font-bold text-lg px-2"
+          >
+            &times;
+          </button>
+        </div>
+        <form id="pertemuan-form" class="p-5 space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label
+                for="pertemuan-jenis"
+                class="text-xs font-bold text-gray-700 block mb-1"
+                >Jenis Pendidikan *</label
+              >
+              <select
+                id="pertemuan-jenis"
+                class="w-full border border-gray-200 rounded-xl px-3.5 py-2.5 text-xs bg-gray-50"
+              >
+                <option value="PD">Pendidikan Divisi (PD)</option>
+                <option value="PQ">Pendidikan Al-Qur'an (PQ)</option>
+              </select>
+            </div>
+            <div>
+              <label
+                for="pertemuan-tanggal"
+                class="text-xs font-bold text-gray-700 block mb-1"
+                >Tanggal *</label
+              >
+              <input
+                type="date"
+                id="pertemuan-tanggal"
+                required
+                class="w-full border border-gray-200 rounded-xl px-3.5 py-2.5 text-xs bg-gray-50"
+              />
+            </div>
+          </div>
+          <div id="pertemuan-divisi-wrap">
+            <label
+              for="pertemuan-divisi"
+              class="text-xs font-bold text-gray-700 block mb-1"
+              >Divisi *</label
+            >
+            <select
+              id="pertemuan-divisi"
+              class="w-full border border-gray-200 rounded-xl px-3.5 py-2.5 text-xs bg-gray-50"
+            ></select>
+          </div>
+          <div id="pertemuan-pq-wrap" class="hidden">
+            <label
+              for="pertemuan-pq"
+              class="text-xs font-bold text-gray-700 block mb-1"
+              >Tingkat PQ *</label
+            >
+            <select
+              id="pertemuan-pq"
+              class="w-full border border-gray-200 rounded-xl px-3.5 py-2.5 text-xs bg-gray-50"
+            >
+              <option value="1">PQ 1</option>
+              <option value="2">PQ 2</option>
+              <option value="3">PQ 3</option>
+              <option value="4">PQ 4</option>
+              <option value="5">PQ 5</option>
+              <option value="6">PQ 6</option>
             </select>
           </div>
           <div>
-            <label for="pertemuan-tanggal" class="text-xs font-bold text-gray-700 block mb-1">Tanggal *</label>
-            <input type="date" id="pertemuan-tanggal" required class="w-full border border-gray-200 rounded-xl px-3.5 py-2.5 text-xs bg-gray-50">
+            <label
+              for="pertemuan-materi"
+              class="text-xs font-bold text-gray-700 block mb-1"
+              >Materi / Topik (opsional)</label
+            >
+            <input
+              type="text"
+              id="pertemuan-materi"
+              placeholder="Contoh: Pengenalan Nagham Bayyati"
+              class="w-full border border-gray-200 rounded-xl px-3.5 py-2.5 text-xs bg-gray-50"
+            />
           </div>
-        </div>
-        <div id="pertemuan-divisi-wrap">
-          <label for="pertemuan-divisi" class="text-xs font-bold text-gray-700 block mb-1">Divisi *</label>
-          <select id="pertemuan-divisi" class="w-full border border-gray-200 rounded-xl px-3.5 py-2.5 text-xs bg-gray-50"></select>
-        </div>
-        <div id="pertemuan-pq-wrap" class="hidden">
-          <label for="pertemuan-pq" class="text-xs font-bold text-gray-700 block mb-1">Tingkat PQ *</label>
-          <select id="pertemuan-pq" class="w-full border border-gray-200 rounded-xl px-3.5 py-2.5 text-xs bg-gray-50">
-            <option value="1">PQ 1</option>
-            <option value="2">PQ 2</option>
-            <option value="3">PQ 3</option>
-            <option value="4">PQ 4</option>
-            <option value="5">PQ 5</option>
-            <option value="6">PQ 6</option>
-          </select>
-        </div>
-        <div>
-          <label for="pertemuan-materi" class="text-xs font-bold text-gray-700 block mb-1">Materi / Topik (opsional)</label>
-          <input type="text" id="pertemuan-materi" placeholder="Contoh: Pengenalan Nagham Bayyati" class="w-full border border-gray-200 rounded-xl px-3.5 py-2.5 text-xs bg-gray-50">
-        </div>
-        <div>
-          <label for="pertemuan-pengajar" class="text-xs font-bold text-gray-700 block mb-1">Pengajar / Pemateri (opsional)</label>
-          <input type="text" id="pertemuan-pengajar" placeholder="Nama ustaz / pelatih / alumni" class="w-full border border-gray-200 rounded-xl px-3.5 py-2.5 text-xs bg-gray-50">
-        </div>
-        <div class="flex justify-end gap-3 pt-4 border-t border-gray-100">
-          <button type="button" onclick="window.AdminAbsensi.closeCreateModal()" class="px-4 py-2 rounded-xl border border-gray-200 text-xs font-semibold text-gray-600">Batal</button>
-          <button type="submit" id="pertemuan-submit-btn" class="px-5 py-2 rounded-xl bg-hiqma-navy text-white text-xs font-bold">Buat &amp; Isi Absensi</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- MODAL: TAMBAH ANGGOTA LINTAS DIVISI KE PERTEMUAN -->
-  <div id="guest-modal" class="fixed inset-0 bg-hiqma-navy/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
-    <div class="bg-white rounded-3xl w-full max-w-md max-h-[85vh] overflow-y-auto shadow-2xl">
-      <div class="p-5 border-b border-gray-100 flex items-center justify-between">
-        <h3 class="text-base font-extrabold text-hiqma-navy">Tambah Anggota Lintas Divisi</h3>
-        <button type="button" onclick="window.AdminAbsensi.closeGuestModal()" class="text-gray-400 hover:text-gray-700 font-bold text-lg px-2">&times;</button>
-      </div>
-      <div class="p-5 space-y-4">
-        <input type="text" id="guest-search-input" placeholder="Ketik nama atau NIM anggota..." class="w-full border border-gray-200 rounded-xl px-3.5 py-2.5 text-xs bg-gray-50 focus:outline-none focus:border-hiqma-navy">
-        <div id="guest-search-results" class="space-y-1 max-h-64 overflow-y-auto"></div>
+          <div>
+            <label
+              for="pertemuan-pengajar"
+              class="text-xs font-bold text-gray-700 block mb-1"
+              >Pengajar / Pemateri (opsional)</label
+            >
+            <input
+              type="text"
+              id="pertemuan-pengajar"
+              placeholder="Nama ustaz / pelatih / alumni"
+              class="w-full border border-gray-200 rounded-xl px-3.5 py-2.5 text-xs bg-gray-50"
+            />
+          </div>
+          <div class="flex justify-end gap-3 pt-4 border-t border-gray-100">
+            <button
+              type="button"
+              onclick="window.AdminAbsensi.closeCreateModal()"
+              class="px-4 py-2 rounded-xl border border-gray-200 text-xs font-semibold text-gray-600"
+            >
+              Batal
+            </button>
+            <button
+              type="submit"
+              id="pertemuan-submit-btn"
+              class="px-5 py-2 rounded-xl bg-hiqma-navy text-white text-xs font-bold"
+            >
+              Buat &amp; Isi Absensi
+            </button>
+          </div>
+        </form>
       </div>
     </div>
-  </div>
 
-  <!-- MODAL: TAMBAH AKUN PENGURUS -->
-  <div id="user-modal" class="fixed inset-0 bg-hiqma-navy/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
-    <div class="bg-white rounded-3xl w-full max-w-md max-h-[90vh] overflow-y-auto shadow-2xl">
-      <div class="p-5 border-b border-gray-100 flex items-center justify-between">
-        <h3 class="text-base font-extrabold text-hiqma-navy">Tambah Akun Pengurus</h3>
-        <button type="button" onclick="window.AdminUsers.closeModal()" class="text-gray-400 hover:text-gray-700 font-bold text-lg px-2">&times;</button>
+    <!-- MODAL: TAMBAH ANGGOTA LINTAS DIVISI KE PERTEMUAN -->
+    <div
+      id="guest-modal"
+      class="fixed inset-0 bg-hiqma-navy/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden"
+    >
+      <div
+        class="bg-white rounded-3xl w-full max-w-md max-h-[85vh] overflow-y-auto shadow-2xl"
+      >
+        <div
+          class="p-5 border-b border-gray-100 flex items-center justify-between"
+        >
+          <h3 class="text-base font-extrabold text-hiqma-navy">
+            Tambah Anggota Lintas Divisi
+          </h3>
+          <button
+            type="button"
+            onclick="window.AdminAbsensi.closeGuestModal()"
+            class="text-gray-400 hover:text-gray-700 font-bold text-lg px-2"
+          >
+            &times;
+          </button>
+        </div>
+        <div class="p-5 space-y-4">
+          <input
+            type="text"
+            id="guest-search-input"
+            placeholder="Ketik nama atau NIM anggota..."
+            class="w-full border border-gray-200 rounded-xl px-3.5 py-2.5 text-xs bg-gray-50 focus:outline-none focus:border-hiqma-navy"
+          />
+          <div
+            id="guest-search-results"
+            class="space-y-1 max-h-64 overflow-y-auto"
+          ></div>
+        </div>
       </div>
-      <form id="user-form" class="p-5 space-y-4">
-        <div>
-          <label for="user-nama" class="text-xs font-bold text-gray-700 block mb-1">Nama *</label>
-          <input type="text" id="user-nama" required placeholder="Contoh: Koordinator Tilawah" class="w-full border border-gray-200 rounded-xl px-3.5 py-2.5 text-xs bg-gray-50">
-        </div>
-        <div>
-          <label for="user-email" class="text-xs font-bold text-gray-700 block mb-1">Email Login *</label>
-          <input type="email" id="user-email" required placeholder="tilawah@hiqma.org" class="w-full border border-gray-200 rounded-xl px-3.5 py-2.5 text-xs bg-gray-50">
-        </div>
-        <div>
-          <label for="user-password" class="text-xs font-bold text-gray-700 block mb-1">Password Awal (min. 6 karakter) *</label>
-          <input type="password" id="user-password" required minlength="6" class="w-full border border-gray-200 rounded-xl px-3.5 py-2.5 text-xs bg-gray-50">
-        </div>
-        <div>
-          <label for="user-role" class="text-xs font-bold text-gray-700 block mb-1">Role *</label>
-          <select id="user-role" class="w-full border border-gray-200 rounded-xl px-3.5 py-2.5 text-xs bg-gray-50">
-            <option value="divisi">Koordinator Divisi (1 divisi PD)</option>
-            <option value="pmb">PMB (Semua 8 divisi PD)</option>
-            <option value="dpk">DPK (Semua PQ 1–6)</option>
-            <option value="humas">Humas (Artikel &amp; Galeri)</option>
-            <option value="super_admin">Super Admin (Akses Penuh)</option>
-          </select>
-        </div>
-        <div id="user-divisi-wrap">
-          <label for="user-divisi" class="text-xs font-bold text-gray-700 block mb-1">Divisi yang Dikelola *</label>
-          <select id="user-divisi" class="w-full border border-gray-200 rounded-xl px-3.5 py-2.5 text-xs bg-gray-50"></select>
-        </div>
-        <div class="flex justify-end gap-3 pt-4 border-t border-gray-100">
-          <button type="button" onclick="window.AdminUsers.closeModal()" class="px-4 py-2 rounded-xl border border-gray-200 text-xs font-semibold text-gray-600">Batal</button>
-          <button type="submit" id="user-submit-btn" class="px-5 py-2 rounded-xl bg-hiqma-navy text-white text-xs font-bold">Buat Akun</button>
-        </div>
-      </form>
     </div>
-  </div>
 
-  <!-- Footer -->
-  <footer class="bg-white border-t border-gray-100 py-4 text-center text-[10px] text-gray-400">
-    &copy; 2026 HIQMA UIN Jakarta. Portal Admin.
-  </footer>
+    <!-- MODAL: TAMBAH / EDIT PRESTASI -->
+    <div id="prestasi-modal" class="fixed inset-0 bg-hiqma-navy/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+      <div class="bg-white rounded-3xl w-full max-w-xl max-h-[90vh] overflow-y-auto shadow-2xl">
+        <div class="p-5 border-b border-gray-100 flex items-center justify-between sticky top-0 bg-white z-10">
+          <h3 id="prestasi-modal-title" class="text-base font-extrabold text-hiqma-navy">Tambah Prestasi Baru</h3>
+          <button type="button" onclick="window.AdminPrestasi.closeModal()" class="text-gray-400 hover:text-gray-700 font-bold text-lg px-2">&times;</button>
+        </div>
+        <form id="prestasi-form" class="p-5 space-y-4">
+          <input type="hidden" id="prestasi-edit-id">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="prestasi-juara" class="text-xs font-bold text-gray-700 block mb-1">Peringkat / Juara *</label>
+              <input type="text" id="prestasi-juara" required placeholder="Contoh: Juara 1 / Harapan 2 / Juara Favorit" class="w-full border border-gray-200 rounded-xl px-3.5 py-2.5 text-xs bg-gray-50">
+            </div>
+            <div>
+              <label for="prestasi-kategori" class="text-xs font-bold text-gray-700 block mb-1">Cabang / Kategori Lomba *</label>
+              <input type="text" id="prestasi-kategori" required placeholder="Contoh: MTQ Putra / MSQ / Hadrah" class="w-full border border-gray-200 rounded-xl px-3.5 py-2.5 text-xs bg-gray-50">
+            </div>
+          </div>
+          <div>
+            <label for="prestasi-event" class="text-xs font-bold text-gray-700 block mb-1">Nama Event / Penyelenggara *</label>
+            <input type="text" id="prestasi-event" required placeholder="Contoh: MTQ Mahasiswa Nasional UIN Malang" class="w-full border border-gray-200 rounded-xl px-3.5 py-2.5 text-xs bg-gray-50">
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="prestasi-tahun" class="text-xs font-bold text-gray-700 block mb-1">Tahun *</label>
+              <input type="number" id="prestasi-tahun" min="1988" max="2100" required class="w-full border border-gray-200 rounded-xl px-3.5 py-2.5 text-xs bg-gray-50">
+            </div>
+            <div>
+              <label for="prestasi-tingkat" class="text-xs font-bold text-gray-700 block mb-1">Tingkat *</label>
+              <select id="prestasi-tingkat" required class="w-full border border-gray-200 rounded-xl px-3.5 py-2.5 text-xs bg-gray-50">
+                <option value="Internasional">Internasional</option>
+                <option value="Nasional">Nasional</option>
+                <option value="Jawa-Madura">Jawa-Madura</option>
+                <option value="Jabodetabek">Jabodetabek</option>
+                <option value="Provinsi">Provinsi</option>
+                <option value="Kota">Kota</option>
+                <option value="Mahasiswa">Mahasiswa</option>
+                <option value="Umum">Umum</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label for="prestasi-peraih" class="text-xs font-bold text-gray-700 block mb-1">Nama Peraih / Tim (opsional)</label>
+            <input type="text" id="prestasi-peraih" placeholder="Contoh: Ahmad Fauzi / Tim Hadrah El-HIQMA" class="w-full border border-gray-200 rounded-xl px-3.5 py-2.5 text-xs bg-gray-50">
+          </div>
+          <div>
+            <label for="prestasi-foto" class="text-xs font-bold text-gray-700 block mb-1">Foto Dokumentasi / Piala (opsional, maks 4MB)</label>
+            <input type="file" id="prestasi-foto" accept="image/*" class="w-full text-xs text-gray-500 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:bg-hiqma-navy/10 file:text-hiqma-navy file:font-bold">
+            <div id="prestasi-foto-preview-wrap" class="hidden mt-2 flex items-center gap-3">
+              <img id="prestasi-foto-preview" src="#" alt="Preview Foto Prestasi" class="h-16 w-24 rounded-xl object-cover border border-gray-200">
+              <label id="prestasi-remove-foto-wrap" class="hidden inline-flex items-center gap-1.5 text-xs text-red-600 font-semibold cursor-pointer">
+                <input type="checkbox" id="prestasi-remove-foto" class="rounded text-red-600">
+                Hapus foto saat ini
+              </label>
+            </div>
+          </div>
+          <label class="flex items-center gap-2.5 p-3 rounded-xl bg-amber-50/70 border border-amber-200 cursor-pointer">
+            <input type="checkbox" id="prestasi-featured" class="rounded text-hiqma-navy">
+            <span class="text-xs font-bold text-hiqma-navy">★ Tampilkan sebagai Unggulan di Halaman Beranda</span>
+          </label>
+          <div class="flex justify-end gap-3 pt-3 border-t border-gray-100">
+            <button type="button" onclick="window.AdminPrestasi.closeModal()" class="px-4 py-2 rounded-xl border border-gray-200 text-xs font-semibold text-gray-600">Batal</button>
+            <button type="submit" id="prestasi-submit-btn" class="px-5 py-2 rounded-xl bg-hiqma-navy text-white text-xs font-bold">Simpan Prestasi</button>
+          </div>
+        </form>
+      </div>
+    </div>
 
-  <!-- Quill.js & Modular Admin Scripts -->
-  <script src="https://cdn.quilljs.com/1.3.6/quill.js"></script>
-  <script src="/js/admin/admin-api.js"></script>
-  <script src="/js/admin/admin-anggota.js"></script>
-  <script src="/js/admin/admin-absensi.js"></script>
-  <script src="/js/admin/admin-rekap.js"></script>
-  <script src="/js/admin/admin-users.js"></script>
-  <script>
-    const token = localStorage.getItem('adminToken');
+    <!-- MODAL: DETAIL & PROSES BOOKING TALENT -->
+    <div id="booking-detail-modal" class="fixed inset-0 bg-hiqma-navy/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+      <div class="bg-white rounded-3xl w-full max-w-xl max-h-[90vh] overflow-y-auto shadow-2xl">
+        <div class="p-5 border-b border-gray-100 flex items-center justify-between sticky top-0 bg-white z-10">
+          <div>
+            <h3 class="text-base font-extrabold text-hiqma-navy">Detail Booking Talent</h3>
+            <p id="booking-detail-no" class="text-[11px] font-mono text-gray-400"></p>
+          </div>
+          <button type="button" onclick="window.AdminBooking.closeDetail()" class="text-gray-400 hover:text-gray-700 font-bold text-lg px-2">&times;</button>
+        </div>
+        <div class="p-5 space-y-5">
+          <div id="booking-detail-info" class="p-4 rounded-2xl bg-gray-50 border border-gray-100 space-y-3"></div>
 
-    // Initialize Quill Editor
-    const quill = new Quill('#editor-container', {
-      theme: 'snow',
-      modules: {
-        toolbar: [
-          [{ 'header': [1, 2, false] }],
-          ['bold', 'italic', 'underline', 'strike'],
-          [{ 'list': 'ordered'}, { 'list': 'bullet' }],
-          ['link', 'clean']
-        ]
-      }
-    });
+          <a id="booking-wa-link" href="#" target="_blank" rel="noopener noreferrer" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-green-600 hover:bg-green-700 text-white text-xs font-bold transition-colors">
+            Hubungi Pemohon via WhatsApp
+          </a>
 
-    let currentAction = 'add'; // 'add' or 'edit'
-    let publicationsList = [];
-    let galleryList = [];
+          <form id="booking-status-form" class="space-y-4 pt-2 border-t border-gray-100">
+            <div>
+              <label for="booking-status-select" class="text-xs font-bold text-gray-700 block mb-1">Status Booking</label>
+              <select id="booking-status-select" class="w-full border border-gray-200 rounded-xl px-3.5 py-2.5 text-xs bg-gray-50">
+                <option value="Menunggu">Menunggu</option>
+                <option value="Diproses">Diproses</option>
+                <option value="Diterima">Diterima</option>
+                <option value="Selesai">Selesai</option>
+                <option value="Ditolak">Ditolak</option>
+              </select>
+            </div>
+            <div>
+              <label for="booking-catatan-admin" class="text-xs font-bold text-gray-700 block mb-1">Catatan Internal Pengurus (opsional)</label>
+              <textarea id="booking-catatan-admin" rows="3" placeholder="Mis. Delegasi yang ditugaskan, jam kumpul, atau kesepakatan teknis..." class="w-full border border-gray-200 rounded-xl px-3.5 py-2.5 text-xs bg-gray-50 resize-none"></textarea>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-gray-100">
+              <button type="button" onclick="window.AdminBooking.deleteCurrent()" class="px-3.5 py-2 rounded-xl bg-red-50 hover:bg-red-600 hover:text-white text-red-600 text-xs font-bold transition-colors">Hapus</button>
+              <div class="flex gap-2">
+                <button type="button" onclick="window.AdminBooking.closeDetail()" class="px-4 py-2 rounded-xl border border-gray-200 text-xs font-semibold text-gray-600">Tutup</button>
+                <button type="submit" id="booking-save-btn" class="px-5 py-2 rounded-xl bg-hiqma-navy text-white text-xs font-bold">Simpan Perubahan</button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
 
-    async function loadPublications() {
-      try {
-        const response = await fetch('/api/publikasi/admin', {
-          headers: {
-            'Authorization': `Bearer ${token}`
+    <!-- MODAL: TAMBAH AKUN PENGURUS -->
+    <div
+      id="user-modal"
+      class="fixed inset-0 bg-hiqma-navy/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden"
+    >
+      <div
+        class="bg-white rounded-3xl w-full max-w-md max-h-[90vh] overflow-y-auto shadow-2xl"
+      >
+        <div
+          class="p-5 border-b border-gray-100 flex items-center justify-between"
+        >
+          <h3 class="text-base font-extrabold text-hiqma-navy">
+            Tambah Akun Pengurus
+          </h3>
+          <button
+            type="button"
+            onclick="window.AdminUsers.closeModal()"
+            class="text-gray-400 hover:text-gray-700 font-bold text-lg px-2"
+          >
+            &times;
+          </button>
+        </div>
+        <form id="user-form" class="p-5 space-y-4">
+          <div>
+            <label
+              for="user-nama"
+              class="text-xs font-bold text-gray-700 block mb-1"
+              >Nama *</label
+            >
+            <input
+              type="text"
+              id="user-nama"
+              required
+              placeholder="Contoh: Koordinator Tilawah"
+              class="w-full border border-gray-200 rounded-xl px-3.5 py-2.5 text-xs bg-gray-50"
+            />
+          </div>
+          <div>
+            <label
+              for="user-email"
+              class="text-xs font-bold text-gray-700 block mb-1"
+              >Email Login *</label
+            >
+            <input
+              type="email"
+              id="user-email"
+              required
+              placeholder="tilawah@hiqma.org"
+              class="w-full border border-gray-200 rounded-xl px-3.5 py-2.5 text-xs bg-gray-50"
+            />
+          </div>
+          <div>
+            <label
+              for="user-password"
+              class="text-xs font-bold text-gray-700 block mb-1"
+              >Password Awal (min. 6 karakter) *</label
+            >
+            <input
+              type="password"
+              id="user-password"
+              required
+              minlength="6"
+              class="w-full border border-gray-200 rounded-xl px-3.5 py-2.5 text-xs bg-gray-50"
+            />
+          </div>
+          <div>
+            <label
+              for="user-role"
+              class="text-xs font-bold text-gray-700 block mb-1"
+              >Role *</label
+            >
+            <select
+              id="user-role"
+              class="w-full border border-gray-200 rounded-xl px-3.5 py-2.5 text-xs bg-gray-50"
+            >
+              <option value="divisi">Koordinator Divisi (1 divisi PD)</option>
+              <option value="pmb">PMB (Semua 8 divisi PD)</option>
+              <option value="dpk">DPK (Semua PQ 1–6)</option>
+              <option value="humas">Humas (Artikel &amp; Galeri)</option>
+              <option value="super_admin">Super Admin (Akses Penuh)</option>
+            </select>
+          </div>
+          <div id="user-divisi-wrap">
+            <label
+              for="user-divisi"
+              class="text-xs font-bold text-gray-700 block mb-1"
+              >Divisi yang Dikelola *</label
+            >
+            <select
+              id="user-divisi"
+              class="w-full border border-gray-200 rounded-xl px-3.5 py-2.5 text-xs bg-gray-50"
+            ></select>
+          </div>
+          <div class="flex justify-end gap-3 pt-4 border-t border-gray-100">
+            <button
+              type="button"
+              onclick="window.AdminUsers.closeModal()"
+              class="px-4 py-2 rounded-xl border border-gray-200 text-xs font-semibold text-gray-600"
+            >
+              Batal
+            </button>
+            <button
+              type="submit"
+              id="user-submit-btn"
+              class="px-5 py-2 rounded-xl bg-hiqma-navy text-white text-xs font-bold"
+            >
+              Buat Akun
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <footer
+      class="bg-white border-t border-gray-100 py-4 text-center text-[10px] text-gray-400"
+    >
+      &copy; 2026 HIQMA UIN Jakarta. Portal Admin.
+    </footer>
+
+    <!-- Quill.js & Modular Admin Scripts -->
+    <script src="https://cdn.quilljs.com/1.3.6/quill.js"></script>
+    <script src="/js/admin/admin-api.js"></script>
+    <script src="/js/admin/admin-anggota.js"></script>
+    <script src="/js/admin/admin-absensi.js"></script>
+    <script src="/js/admin/admin-rekap.js"></script>
+    <script src="/js/admin/admin-users.js"></script>
+    <script src="/js/admin/admin-booking.js"></script>  
+    <script src="/js/admin/admin-prestasi.js"></script>
+    <script>
+      const token = localStorage.getItem("adminToken");
+
+      // Initialize Quill Editor
+      const quill = new Quill("#editor-container", {
+        theme: "snow",
+        modules: {
+          toolbar: [
+            [{ header: [1, 2, false] }],
+            ["bold", "italic", "underline", "strike"],
+            [{ list: "ordered" }, { list: "bullet" }],
+            ["link", "clean"],
+          ],
+        },
+      });
+
+      let currentAction = "add"; // 'add' or 'edit'
+      let publicationsList = [];
+      let galleryList = [];
+
+      async function loadPublications() {
+        try {
+          const response = await fetch("/api/publikasi/admin", {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          });
+
+          const data = await response.json();
+
+          if (response.ok && data.status === "success") {
+            publicationsList = data.data;
+            renderTable(publicationsList);
+            renderStats(publicationsList);
+          } else if (response.status === 401) {
+            handleLogout();
+          } else {
+            alert("Gagal memuat data: " + data.message);
           }
-        });
-
-        const data = await response.json();
-
-        if (response.ok && data.status === 'success') {
-          publicationsList = data.data;
-          renderTable(publicationsList);
-          renderStats(publicationsList);
-        } else if (response.status === 401) {
-          handleLogout();
-        } else {
-          alert('Gagal memuat data: ' + data.message);
+        } catch (err) {
+          console.error(err);
+          alert("Gagal mengambil data dari server.");
         }
-      } catch (err) {
-        console.error(err);
-        alert('Gagal mengambil data dari server.');
       }
-    }
 
-    function renderTable(list) {
-      const tbody = document.getElementById('publications-tbody');
-      const esc = window.AdminApp.escapeHtml;
-      if (list.length === 0) {
-        tbody.innerHTML = `
+      function renderTable(list) {
+        const tbody = document.getElementById("publications-tbody");
+        const esc = window.AdminApp.escapeHtml;
+        if (list.length === 0) {
+          tbody.innerHTML = `
           <tr>
             <td colspan="6" class="p-8 text-center text-gray-400">Belum ada publikasi yang dibuat. Tekan tombol "Tulis Publikasi" untuk membuat konten pertama Anda!</td>
           </tr>
         `;
-        return;
-      }
-
-      tbody.innerHTML = list.map(pub => {
-        const date = new Date(pub.created_at).toLocaleDateString('id-ID', {
-          day: 'numeric',
-          month: 'long',
-          year: 'numeric'
-        });
-
-        const statusBadge = pub.status === 'Published'
-          ? '<span class="px-2 py-1.5 rounded-lg bg-green-50 text-green-600 font-bold text-[10px]">Published</span>'
-          : '<span class="px-2 py-1.5 rounded-lg bg-gray-50 text-gray-400 font-bold text-[10px]">Draft</span>';
-
-        let catBadge = '';
-        if (pub.kategori === 'Berita') {
-          catBadge = '<span class="px-2 py-1 rounded-md bg-blue-50 text-blue-600 font-semibold text-[9px]">Berita</span>';
-        } else if (pub.kategori === 'Artikel') {
-          catBadge = '<span class="px-2 py-1 rounded-md bg-purple-50 text-purple-600 font-semibold text-[9px]">Artikel</span>';
-        } else {
-          catBadge = '<span class="px-2 py-1 rounded-md bg-yellow-50 text-yellow-600 font-semibold text-[9px]">Pengumuman</span>';
+          return;
         }
 
-        const imgUrl = pub.thumbnail || '/Images/Logo-Hiqma-uinjkt.png';
+        tbody.innerHTML = list
+          .map((pub) => {
+            const date = new Date(pub.created_at).toLocaleDateString("id-ID", {
+              day: "numeric",
+              month: "long",
+              year: "numeric",
+            });
 
-        return `
+            const statusBadge =
+              pub.status === "Published"
+                ? '<span class="px-2 py-1.5 rounded-lg bg-green-50 text-green-600 font-bold text-[10px]">Published</span>'
+                : '<span class="px-2 py-1.5 rounded-lg bg-gray-50 text-gray-400 font-bold text-[10px]">Draft</span>';
+
+            let catBadge = "";
+            if (pub.kategori === "Berita") {
+              catBadge =
+                '<span class="px-2 py-1 rounded-md bg-blue-50 text-blue-600 font-semibold text-[9px]">Berita</span>';
+            } else if (pub.kategori === "Artikel") {
+              catBadge =
+                '<span class="px-2 py-1 rounded-md bg-purple-50 text-purple-600 font-semibold text-[9px]">Artikel</span>';
+            } else {
+              catBadge =
+                '<span class="px-2 py-1 rounded-md bg-yellow-50 text-yellow-600 font-semibold text-[9px]">Pengumuman</span>';
+            }
+
+            const imgUrl = pub.thumbnail || "/Images/Logo-Hiqma-uinjkt.png";
+
+            return `
           <tr class="hover:bg-gray-50 border-b border-gray-50 transition-colors">
             <td class="p-4">
               <div class="h-10 w-14 rounded-lg overflow-hidden bg-gray-100 border border-gray-200">
@@ -958,232 +2097,242 @@
             </td>
           </tr>
         `;
-      }).join('');
-    }
-
-    function renderStats(list) {
-      const total = list.length;
-      const published = list.filter(p => p.status === 'Published').length;
-      const draft = list.filter(p => p.status === 'Draft').length;
-
-      document.getElementById('stat-total').textContent = total;
-      document.getElementById('stat-published').textContent = published;
-      document.getElementById('stat-draft').textContent = draft;
-    }
-
-    // Modal control
-    const modal = document.getElementById('modal-container');
-    const form = document.getElementById('publication-form');
-    const previewContainer = document.getElementById('image-preview-container');
-    const previewImg = document.getElementById('image-preview');
-    const fileInput = document.getElementById('thumbnail');
-
-    // Handle thumbnail preview
-    fileInput.addEventListener('change', () => {
-      const file = fileInput.files[0];
-      if (file) {
-        const reader = new FileReader();
-        reader.onload = (e) => {
-          previewImg.src = e.target.result;
-          previewContainer.classList.remove('hidden');
-        };
-        reader.readAsDataURL(file);
-      } else {
-        previewContainer.classList.add('hidden');
+          })
+          .join("");
       }
-    });
 
-    function openModal(action, id = null) {
-      currentAction = action;
-      form.reset();
-      quill.setContents([]);
-      previewContainer.classList.add('hidden');
-      
-      if (action === 'add') {
-        document.getElementById('modal-title').textContent = 'Tulis Publikasi Baru';
-        document.getElementById('edit-id').value = '';
-      } else if (action === 'edit') {
-        document.getElementById('modal-title').textContent = 'Edit Publikasi';
-        const pub = publicationsList.find(p => p.id_publikasi === id);
-        if (pub) {
-          document.getElementById('edit-id').value = pub.id_publikasi;
-          document.getElementById('judul').value = pub.judul;
-          document.getElementById('kategori').value = pub.kategori;
-          document.getElementById('status').value = pub.status;
-          
-          quill.clipboard.dangerouslyPasteHTML(pub.isi);
+      function renderStats(list) {
+        const total = list.length;
+        const published = list.filter((p) => p.status === "Published").length;
+        const draft = list.filter((p) => p.status === "Draft").length;
 
-          if (pub.thumbnail) {
-            previewImg.src = pub.thumbnail;
-            previewContainer.classList.remove('hidden');
+        document.getElementById("stat-total").textContent = total;
+        document.getElementById("stat-published").textContent = published;
+        document.getElementById("stat-draft").textContent = draft;
+      }
+
+      // Modal control
+      const modal = document.getElementById("modal-container");
+      const form = document.getElementById("publication-form");
+      const previewContainer = document.getElementById(
+        "image-preview-container",
+      );
+      const previewImg = document.getElementById("image-preview");
+      const fileInput = document.getElementById("thumbnail");
+
+      // Handle thumbnail preview
+      fileInput.addEventListener("change", () => {
+        const file = fileInput.files[0];
+        if (file) {
+          const reader = new FileReader();
+          reader.onload = (e) => {
+            previewImg.src = e.target.result;
+            previewContainer.classList.remove("hidden");
+          };
+          reader.readAsDataURL(file);
+        } else {
+          previewContainer.classList.add("hidden");
+        }
+      });
+
+      function openModal(action, id = null) {
+        currentAction = action;
+        form.reset();
+        quill.setContents([]);
+        previewContainer.classList.add("hidden");
+
+        if (action === "add") {
+          document.getElementById("modal-title").textContent =
+            "Tulis Publikasi Baru";
+          document.getElementById("edit-id").value = "";
+        } else if (action === "edit") {
+          document.getElementById("modal-title").textContent = "Edit Publikasi";
+          const pub = publicationsList.find((p) => p.id_publikasi === id);
+          if (pub) {
+            document.getElementById("edit-id").value = pub.id_publikasi;
+            document.getElementById("judul").value = pub.judul;
+            document.getElementById("kategori").value = pub.kategori;
+            document.getElementById("status").value = pub.status;
+
+            quill.clipboard.dangerouslyPasteHTML(pub.isi);
+
+            if (pub.thumbnail) {
+              previewImg.src = pub.thumbnail;
+              previewContainer.classList.remove("hidden");
+            }
           }
         }
-      }
-      modal.classList.remove('hidden');
-    }
-
-    function closeModal() {
-      modal.classList.add('hidden');
-    }
-
-    // Form Submit handling
-    form.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      
-      const submitBtn = document.getElementById('modal-submit-btn');
-      submitBtn.disabled = true;
-      submitBtn.textContent = 'Menyimpan...';
-
-      const id = document.getElementById('edit-id').value;
-      const judul = document.getElementById('judul').value;
-      const kategori = document.getElementById('kategori').value;
-      const status = document.getElementById('status').value;
-      const isi = quill.root.innerHTML;
-
-      if (quill.getText().trim() === '') {
-        alert('Isi artikel tidak boleh kosong!');
-        submitBtn.disabled = false;
-        submitBtn.textContent = 'Simpan Publikasi';
-        return;
+        modal.classList.remove("hidden");
       }
 
-      const formData = new FormData();
-      formData.append('judul', judul);
-      formData.append('kategori', kategori);
-      formData.append('status', status);
-      formData.append('isi', isi);
-      
-      if (fileInput.files[0]) {
-        formData.append('thumbnail', fileInput.files[0]);
+      function closeModal() {
+        modal.classList.add("hidden");
       }
 
-      const url = currentAction === 'add'
-        ? '/api/publikasi/admin'
-        : `/api/publikasi/admin/${id}`;
-        
-      const method = currentAction === 'add' ? 'POST' : 'PUT';
+      // Form Submit handling
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
 
-      try {
-        const response = await fetch(url, {
-          method: method,
-          headers: {
-            'Authorization': `Bearer ${token}`
-          },
-          body: formData
-        });
+        const submitBtn = document.getElementById("modal-submit-btn");
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Menyimpan...";
 
-        const data = await response.json();
+        const id = document.getElementById("edit-id").value;
+        const judul = document.getElementById("judul").value;
+        const kategori = document.getElementById("kategori").value;
+        const status = document.getElementById("status").value;
+        const isi = quill.root.innerHTML;
 
-        if (response.ok && data.status === 'success') {
-          closeModal();
-          loadPublications();
-        } else {
-          alert('Gagal menyimpan: ' + data.message);
+        if (quill.getText().trim() === "") {
+          alert("Isi artikel tidak boleh kosong!");
+          submitBtn.disabled = false;
+          submitBtn.textContent = "Simpan Publikasi";
+          return;
         }
-      } catch (err) {
-        console.error(err);
-        alert('Gagal terhubung ke server.');
-      } finally {
-        submitBtn.disabled = false;
-        submitBtn.textContent = 'Simpan Publikasi';
-      }
-    });
 
-    // Delete Publication
-    async function deletePublication(id) {
-      if (!confirm('Apakah Anda yakin ingin menghapus artikel ini?')) {
-        return;
-      }
+        const formData = new FormData();
+        formData.append("judul", judul);
+        formData.append("kategori", kategori);
+        formData.append("status", status);
+        formData.append("isi", isi);
 
-      try {
-        const response = await fetch(`/api/publikasi/admin/${id}`, {
-          method: 'DELETE',
-          headers: {
-            'Authorization': `Bearer ${token}`
+        if (fileInput.files[0]) {
+          formData.append("thumbnail", fileInput.files[0]);
+        }
+
+        const url =
+          currentAction === "add"
+            ? "/api/publikasi/admin"
+            : `/api/publikasi/admin/${id}`;
+
+        const method = currentAction === "add" ? "POST" : "PUT";
+
+        try {
+          const response = await fetch(url, {
+            method: method,
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+            body: formData,
+          });
+
+          const data = await response.json();
+
+          if (response.ok && data.status === "success") {
+            closeModal();
+            loadPublications();
+          } else {
+            alert("Gagal menyimpan: " + data.message);
           }
-        });
-
-        const data = await response.json();
-
-        if (response.ok && data.status === 'success') {
-          loadPublications();
-        } else {
-          alert('Gagal menghapus: ' + data.message);
+        } catch (err) {
+          console.error(err);
+          alert("Gagal terhubung ke server.");
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = "Simpan Publikasi";
         }
-      } catch (err) {
-        console.error(err);
-        alert('Gagal terhubung ke server.');
-      }
-    }
+      });
 
-    function editPublication(id) {
-      openModal('edit', id);
-    }
-
-    // ==========================================
-    // GALLERY CONTROLLERS
-    // ==========================================
-    async function loadGallery() {
-      try {
-        const response = await fetch('/api/galeri');
-        const data = await response.json();
-
-        if (response.ok && data.status === 'success') {
-          galleryList = data.data;
-          renderGalleryTable(galleryList);
-        } else {
-          alert('Gagal memuat data galeri: ' + data.message);
+      // Delete Publication
+      async function deletePublication(id) {
+        if (!confirm("Apakah Anda yakin ingin menghapus artikel ini?")) {
+          return;
         }
-      } catch (err) {
-        console.error(err);
-        alert('Gagal mengambil data galeri dari server.');
-      }
-    }
 
-    function renderGalleryTable(list) {
-      const tbody = document.getElementById('gallery-tbody');
-      const esc = window.AdminApp.escapeHtml;
-      if (list.length === 0) {
-        tbody.innerHTML = `
+        try {
+          const response = await fetch(`/api/publikasi/admin/${id}`, {
+            method: "DELETE",
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          });
+
+          const data = await response.json();
+
+          if (response.ok && data.status === "success") {
+            loadPublications();
+          } else {
+            alert("Gagal menghapus: " + data.message);
+          }
+        } catch (err) {
+          console.error(err);
+          alert("Gagal terhubung ke server.");
+        }
+      }
+
+      function editPublication(id) {
+        openModal("edit", id);
+      }
+
+      // ==========================================
+      // GALLERY CONTROLLERS
+      // ==========================================
+      async function loadGallery() {
+        try {
+          const response = await fetch("/api/galeri");
+          const data = await response.json();
+
+          if (response.ok && data.status === "success") {
+            galleryList = data.data;
+            renderGalleryTable(galleryList);
+          } else {
+            alert("Gagal memuat data galeri: " + data.message);
+          }
+        } catch (err) {
+          console.error(err);
+          alert("Gagal mengambil data galeri dari server.");
+        }
+      }
+
+      function renderGalleryTable(list) {
+        const tbody = document.getElementById("gallery-tbody");
+        const esc = window.AdminApp.escapeHtml;
+        if (list.length === 0) {
+          tbody.innerHTML = `
           <tr>
             <td colspan="6" class="p-8 text-center text-gray-400">Belum ada dokumentasi di galeri. Tekan tombol "Tambah Dokumentasi" untuk menambahkannya!</td>
           </tr>
         `;
-        return;
-      }
+          return;
+        }
 
-      tbody.innerHTML = list.map(item => {
-        const date = new Date(item.tgl_kegiatan).toLocaleDateString('id-ID', {
-          day: 'numeric',
-          month: 'long',
-          year: 'numeric'
-        });
+        tbody.innerHTML = list
+          .map((item) => {
+            const date = new Date(item.tgl_kegiatan).toLocaleDateString(
+              "id-ID",
+              {
+                day: "numeric",
+                month: "long",
+                year: "numeric",
+              },
+            );
 
-        const typeBadge = item.tipe === 'Foto'
-          ? '<span class="px-2 py-1 rounded-md bg-green-50 text-green-600 font-semibold text-[9px]">Foto</span>'
-          : '<span class="px-2 py-1 rounded-md bg-red-50 text-red-600 font-semibold text-[9px]">Video</span>';
+            const typeBadge =
+              item.tipe === "Foto"
+                ? '<span class="px-2 py-1 rounded-md bg-green-50 text-green-600 font-semibold text-[9px]">Foto</span>'
+                : '<span class="px-2 py-1 rounded-md bg-red-50 text-red-600 font-semibold text-[9px]">Video</span>';
 
-        let mediaPreview = '';
-        if (item.tipe === 'Foto') {
-          mediaPreview = `<img src="${esc(item.file_url)}" alt="${esc(item.nama_kegiatan)}" class="h-full w-full object-cover">`;
-        } else {
-          let ytId = null;
-          if (item.file_url.includes('youtube.com/watch?v=')) {
-            ytId = item.file_url.split('v=')[1]?.split('&')[0];
-          } else if (item.file_url.includes('youtu.be/')) {
-            ytId = item.file_url.split('youtu.be/')[1]?.split('?')[0];
-          }
-          if (ytId) {
-            mediaPreview = `<img src="https://img.youtube.com/vi/${ytId}/default.jpg" alt="${esc(item.nama_kegiatan)}" class="h-full w-full object-cover">`;
-          } else {
-            mediaPreview = `
+            let mediaPreview = "";
+            if (item.tipe === "Foto") {
+              mediaPreview = `<img src="${esc(item.file_url)}" alt="${esc(item.nama_kegiatan)}" class="h-full w-full object-cover">`;
+            } else {
+              let ytId = null;
+              if (item.file_url.includes("youtube.com/watch?v=")) {
+                ytId = item.file_url.split("v=")[1]?.split("&")[0];
+              } else if (item.file_url.includes("youtu.be/")) {
+                ytId = item.file_url.split("youtu.be/")[1]?.split("?")[0];
+              }
+              if (ytId) {
+                mediaPreview = `<img src="https://img.youtube.com/vi/${ytId}/default.jpg" alt="${esc(item.nama_kegiatan)}" class="h-full w-full object-cover">`;
+              } else {
+                mediaPreview = `
               <div class="h-full w-full flex items-center justify-center bg-gray-100 text-gray-400">
                 <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" /></svg>
               </div>`;
-          }
-        }
+              }
+            }
 
-        return `
+            return `
           <tr class="hover:bg-gray-50 border-b border-gray-50 transition-colors">
             <td class="p-4">
               <div class="h-10 w-14 rounded-lg overflow-hidden bg-gray-100 border border-gray-200">
@@ -1194,7 +2343,7 @@
               ${esc(item.nama_kegiatan)}
             </td>
             <td class="p-4">${typeBadge}</td>
-            <td class="p-4 text-gray-500 max-w-xs truncate" title="${esc(item.keterangan || '-')}">${esc(item.keterangan || '-')}</td>
+            <td class="p-4 text-gray-500 max-w-xs truncate" title="${esc(item.keterangan || "-")}">${esc(item.keterangan || "-")}</td>
             <td class="p-4 text-gray-400 text-[11px]">${date}</td>
             <td class="p-4 text-right space-x-1">
               <button onclick="deleteGalleryItem(${item.id_galeri})" class="bg-red-50 hover:bg-red-500 hover:text-white border border-red-100 p-1.5 rounded-lg text-red-600 transition-colors" title="Hapus">
@@ -1205,146 +2354,154 @@
             </td>
           </tr>
         `;
-      }).join('');
-    }
-
-    const galleryModal = document.getElementById('gallery-modal-container');
-    const galleryForm = document.getElementById('gallery-form');
-    const galeriFileInput = document.getElementById('galeri-file');
-    const galeriPreviewContainer = document.getElementById('galeri-preview-container');
-    const galeriPreviewImg = document.getElementById('galeri-preview');
-
-    galeriFileInput.addEventListener('change', () => {
-      const file = galeriFileInput.files[0];
-      if (file) {
-        const reader = new FileReader();
-        reader.onload = (e) => {
-          galeriPreviewImg.src = e.target.result;
-          galeriPreviewContainer.classList.remove('hidden');
-        };
-        reader.readAsDataURL(file);
-      } else {
-        galeriPreviewContainer.classList.add('hidden');
+          })
+          .join("");
       }
-    });
 
-    function handleGalleryTipeChange() {
-      const tipe = document.getElementById('galeri-tipe').value;
-      const fotoContainer = document.getElementById('galeri-foto-container');
-      const videoContainer = document.getElementById('galeri-video-container');
-      
-      if (tipe === 'Foto') {
-        fotoContainer.classList.remove('hidden');
-        videoContainer.classList.add('hidden');
-        document.getElementById('galeri-video-url').removeAttribute('required');
-      } else {
-        fotoContainer.classList.add('hidden');
-        videoContainer.classList.remove('hidden');
-        document.getElementById('galeri-video-url').setAttribute('required', 'true');
-      }
-    }
+      const galleryModal = document.getElementById("gallery-modal-container");
+      const galleryForm = document.getElementById("gallery-form");
+      const galeriFileInput = document.getElementById("galeri-file");
+      const galeriPreviewContainer = document.getElementById(
+        "galeri-preview-container",
+      );
+      const galeriPreviewImg = document.getElementById("galeri-preview");
 
-    function openGalleryModal() {
-      galleryForm.reset();
-      galeriPreviewContainer.classList.add('hidden');
-      handleGalleryTipeChange();
-      galleryModal.classList.remove('hidden');
-    }
-
-    function closeGalleryModal() {
-      galleryModal.classList.add('hidden');
-    }
-
-    galleryForm.addEventListener('submit', async (e) => {
-      e.preventDefault();
-
-      const submitBtn = document.getElementById('gallery-submit-btn');
-      submitBtn.disabled = true;
-      submitBtn.textContent = 'Menyimpan...';
-
-      const nama_kegiatan = document.getElementById('galeri-nama').value;
-      const tgl_kegiatan = document.getElementById('galeri-tgl').value;
-      const tipe = document.getElementById('galeri-tipe').value;
-      const keterangan = document.getElementById('galeri-keterangan').value;
-
-      const formData = new FormData();
-      formData.append('nama_kegiatan', nama_kegiatan);
-      formData.append('tgl_kegiatan', tgl_kegiatan);
-      formData.append('tipe', tipe);
-      formData.append('keterangan', keterangan);
-
-      if (tipe === 'Foto') {
+      galeriFileInput.addEventListener("change", () => {
         const file = galeriFileInput.files[0];
-        if (!file) {
-          alert('Harap unggah file foto!');
-          submitBtn.disabled = false;
-          submitBtn.textContent = 'Simpan Dokumentasi';
-          return;
-        }
-        formData.append('file', file);
-      } else {
-        const videoUrl = document.getElementById('galeri-video-url').value;
-        if (!videoUrl) {
-          alert('Harap masukkan tautan video!');
-          submitBtn.disabled = false;
-          submitBtn.textContent = 'Simpan Dokumentasi';
-          return;
-        }
-        formData.append('file_url', videoUrl);
-      }
-
-      try {
-        const response = await fetch('/api/galeri/admin', {
-          method: 'POST',
-          headers: {
-            'Authorization': `Bearer ${token}`
-          },
-          body: formData
-        });
-
-        const data = await response.json();
-
-        if (response.ok && data.status === 'success') {
-          closeGalleryModal();
-          loadGallery();
+        if (file) {
+          const reader = new FileReader();
+          reader.onload = (e) => {
+            galeriPreviewImg.src = e.target.result;
+            galeriPreviewContainer.classList.remove("hidden");
+          };
+          reader.readAsDataURL(file);
         } else {
-          alert('Gagal menyimpan: ' + data.message);
+          galeriPreviewContainer.classList.add("hidden");
         }
-      } catch (err) {
-        console.error(err);
-        alert('Gagal terhubung ke server.');
-      } finally {
-        submitBtn.disabled = false;
-        submitBtn.textContent = 'Simpan Dokumentasi';
-      }
-    });
+      });
 
-    async function deleteGalleryItem(id) {
-      if (!confirm('Apakah Anda yakin ingin menghapus dokumentasi ini?')) {
-        return;
+      function handleGalleryTipeChange() {
+        const tipe = document.getElementById("galeri-tipe").value;
+        const fotoContainer = document.getElementById("galeri-foto-container");
+        const videoContainer = document.getElementById(
+          "galeri-video-container",
+        );
+
+        if (tipe === "Foto") {
+          fotoContainer.classList.remove("hidden");
+          videoContainer.classList.add("hidden");
+          document
+            .getElementById("galeri-video-url")
+            .removeAttribute("required");
+        } else {
+          fotoContainer.classList.add("hidden");
+          videoContainer.classList.remove("hidden");
+          document
+            .getElementById("galeri-video-url")
+            .setAttribute("required", "true");
+        }
       }
 
-      try {
-        const response = await fetch(`/api/galeri/admin/${id}`, {
-          method: 'DELETE',
-          headers: {
-            'Authorization': `Bearer ${token}`
+      function openGalleryModal() {
+        galleryForm.reset();
+        galeriPreviewContainer.classList.add("hidden");
+        handleGalleryTipeChange();
+        galleryModal.classList.remove("hidden");
+      }
+
+      function closeGalleryModal() {
+        galleryModal.classList.add("hidden");
+      }
+
+      galleryForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+
+        const submitBtn = document.getElementById("gallery-submit-btn");
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Menyimpan...";
+
+        const nama_kegiatan = document.getElementById("galeri-nama").value;
+        const tgl_kegiatan = document.getElementById("galeri-tgl").value;
+        const tipe = document.getElementById("galeri-tipe").value;
+        const keterangan = document.getElementById("galeri-keterangan").value;
+
+        const formData = new FormData();
+        formData.append("nama_kegiatan", nama_kegiatan);
+        formData.append("tgl_kegiatan", tgl_kegiatan);
+        formData.append("tipe", tipe);
+        formData.append("keterangan", keterangan);
+
+        if (tipe === "Foto") {
+          const file = galeriFileInput.files[0];
+          if (!file) {
+            alert("Harap unggah file foto!");
+            submitBtn.disabled = false;
+            submitBtn.textContent = "Simpan Dokumentasi";
+            return;
           }
-        });
-
-        const data = await response.json();
-
-        if (response.ok && data.status === 'success') {
-          loadGallery();
+          formData.append("file", file);
         } else {
-          alert('Gagal menghapus: ' + data.message);
+          const videoUrl = document.getElementById("galeri-video-url").value;
+          if (!videoUrl) {
+            alert("Harap masukkan tautan video!");
+            submitBtn.disabled = false;
+            submitBtn.textContent = "Simpan Dokumentasi";
+            return;
+          }
+          formData.append("file_url", videoUrl);
         }
-      } catch (err) {
-        console.error(err);
-        alert('Gagal terhubung ke server.');
-      }
-    }
 
-  </script>
-</body>
+        try {
+          const response = await fetch("/api/galeri/admin", {
+            method: "POST",
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+            body: formData,
+          });
+
+          const data = await response.json();
+
+          if (response.ok && data.status === "success") {
+            closeGalleryModal();
+            loadGallery();
+          } else {
+            alert("Gagal menyimpan: " + data.message);
+          }
+        } catch (err) {
+          console.error(err);
+          alert("Gagal terhubung ke server.");
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = "Simpan Dokumentasi";
+        }
+      });
+
+      async function deleteGalleryItem(id) {
+        if (!confirm("Apakah Anda yakin ingin menghapus dokumentasi ini?")) {
+          return;
+        }
+
+        try {
+          const response = await fetch(`/api/galeri/admin/${id}`, {
+            method: "DELETE",
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          });
+
+          const data = await response.json();
+
+          if (response.ok && data.status === "success") {
+            loadGallery();
+          } else {
+            alert("Gagal menghapus: " + data.message);
+          }
+        } catch (err) {
+          console.error(err);
+          alert("Gagal terhubung ke server.");
+        }
+      }
+    </script>
+  </body>
 </html>
